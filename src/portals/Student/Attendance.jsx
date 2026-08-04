@@ -3,6 +3,17 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import Select from '../../components/common/Select';
+import { StatGrid, StatCard } from '../../components/layout/DetailPageLayout';
+import PaginatedTable from '../../components/common/PaginatedTable';
+
+const SOURCE_LABEL = { ACADEMIC: 'Academic', DEGREE: 'Degree', INDIVIDUAL_COURSE: 'Individual Course' };
+const SOURCE_VARIANT = { ACADEMIC: 'info', DEGREE: 'success', INDIVIDUAL_COURSE: 'warning' };
+
+function recordTitle(r) {
+  if (r.source === 'DEGREE') return r.degreeCourse?.name;
+  if (r.source === 'INDIVIDUAL_COURSE') return r.individualCourse?.name;
+  return r.subject?.name;
+}
 
 export default function StudentAttendance() {
   const [data, setData] = useState(null);
@@ -28,27 +39,31 @@ export default function StudentAttendance() {
   return (
     <>
       <PageTitle title="My Attendance" subtitle={`${summary.percentage}% overall`} />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <Select label="Filter by semester" value={semesterFilter} onChange={(e) => { setSemesterFilter(e.target.value); load(e.target.value || undefined); }}>
-          <option value="">All semesters</option>
-          {semesterOptions.map((n) => <option key={n} value={n}>Semester {n}</option>)}
-        </Select>
-      </div>
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
-        <MiniStat label="Present" value={summary.present} />
-        <MiniStat label="Absent" value={summary.absent} />
-        <MiniStat label="Late" value={summary.late} />
-        <MiniStat label="Total" value={summary.total} />
-      </div>
 
       {semesterOptions.length > 0 && (
-        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <Select label="Filter by degree semester" value={semesterFilter} onChange={(e) => { setSemesterFilter(e.target.value); load(e.target.value || undefined); }}>
+            <option value="">All records</option>
+            {semesterOptions.map((n) => <option key={n} value={n}>Semester {n}</option>)}
+          </Select>
+        </div>
+      )}
+
+      <StatGrid cols={4}>
+        <StatCard label="Present" value={summary.present} variant="success" />
+        <StatCard label="Absent" value={summary.absent} variant="danger" />
+        <StatCard label="Late" value={summary.late} variant="warning" />
+        <StatCard label="Total" value={summary.total} />
+      </StatGrid>
+
+      {semesterOptions.length > 0 && (
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {semesterOptions.map((n) => {
             const s = bySemester[n];
             const pct = s.total ? Math.round((s.present / s.total) * 100) : 0;
             return (
-              <div key={n} className="rounded-lg border bg-white p-3 text-sm">
-                <p className="font-medium">Semester {n}</p>
+              <div key={n} className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
+                <p className="font-medium text-gray-900">Semester {n}</p>
                 <p className="text-gray-600">{s.present}/{s.total} ({pct}%)</p>
               </div>
             );
@@ -56,37 +71,19 @@ export default function StudentAttendance() {
         </div>
       )}
 
-      <table className="min-w-full rounded-xl border bg-white text-sm shadow-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-4 py-2 text-left">Date</th>
-            <th className="px-4 py-2 text-left">Subject / Course</th>
-            <th className="px-4 py-2 text-left">Semester</th>
-            <th className="px-4 py-2 text-left">Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-50">
-          {displayRecords.map((r) => (
-            <tr key={r.id}>
-              <td className="px-4 py-2">{new Date(r.date).toLocaleDateString()}</td>
-              <td className="px-4 py-2">{r.source === 'DEGREE' ? r.course?.name : r.subject?.name}</td>
-              <td className="px-4 py-2">{r.course?.semester?.name || '—'}</td>
-              <td className="px-4 py-2">
-                <Badge variant={r.status === 'PRESENT' ? 'success' : r.status === 'ABSENT' ? 'danger' : 'warning'}>{r.status}</Badge>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="mt-5">
+        <PaginatedTable
+          emptyTitle="No attendance records yet"
+          columns={[
+            { key: 'date', label: 'Date', render: (r) => new Date(r.date).toLocaleDateString() },
+            { key: 'track', label: 'Track', render: (r) => <Badge variant={SOURCE_VARIANT[r.source] || 'default'}>{SOURCE_LABEL[r.source] || r.source}</Badge> },
+            { key: 'subject', label: 'Subject / Course', render: (r) => recordTitle(r) || '—' },
+            { key: 'semester', label: 'Semester', render: (r) => r.degreeCourse?.semester?.name || '—' },
+            { key: 'status', label: 'Status', render: (r) => <Badge variant={r.status === 'PRESENT' ? 'success' : r.status === 'ABSENT' ? 'danger' : 'warning'}>{r.status}</Badge> },
+          ]}
+          rows={displayRecords}
+        />
+      </div>
     </>
-  );
-}
-
-function MiniStat({ label, value }) {
-  return (
-    <div className="rounded-lg border bg-white p-3 text-center">
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="text-xl font-bold">{value}</p>
-    </div>
   );
 }

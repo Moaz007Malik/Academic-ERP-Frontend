@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
-import Badge from '../../components/common/Badge';
+import { StatGrid, StatCard, SectionCard, EmptyState } from '../../components/layout/DetailPageLayout';
 
-function KpiCard({ label, value, variant = 'default' }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="mt-2 text-3xl font-bold text-gray-900">{value ?? '—'}</p>
-      {variant !== 'default' && <Badge variant={variant} className="mt-2">{variant}</Badge>}
-    </div>
-  );
-}
+// Mirrors the status semantics already used for institute Badges (ACTIVE=success,
+// SUSPENDED=warning, BLOCKED/EXPIRED=danger) — not a categorical identity palette.
+const STATUS_COLOR = { Active: '#16a34a', Suspended: '#d97706', Blocked: '#dc2626', Expired: '#dc2626' };
 
 export default function SuperAdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -24,22 +19,53 @@ export default function SuperAdminDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
+  const statusData = stats ? [
+    { status: 'Active', value: stats.activeInstitutes },
+    { status: 'Suspended', value: stats.suspendedInstitutes },
+    { status: 'Blocked', value: stats.blockedInstitutes },
+    { status: 'Expired', value: stats.expiredInstitutes },
+  ].filter((d) => d.value > 0) : [];
+
   return (
     <>
-      <PageTitle title="Super Admin Dashboard" />
+      <PageTitle title="Super Admin Dashboard" subtitle="Platform-wide overview across all institutes" />
       {loading ? (
         <p className="text-gray-500">Loading dashboard...</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard label="Total Institutes" value={stats?.totalInstitutes} />
-          <KpiCard label="Active Institutes" value={stats?.activeInstitutes} variant="success" />
-          <KpiCard label="Expiring Soon (7d)" value={stats?.expiringSoon} variant="warning" />
-          <KpiCard label="Expired" value={stats?.expiredInstitutes} variant="danger" />
-          <KpiCard label="Suspended" value={stats?.suspendedInstitutes} />
-          <KpiCard label="Pending Invoices" value={stats?.pendingInvoices} variant="warning" />
-          <KpiCard label="Open Tickets" value={stats?.openTickets} variant="info" />
-          <KpiCard label="Total Students" value={stats?.totalStudents} />
-          <KpiCard label="Total Teachers" value={stats?.totalTeachers} />
+        <div className="space-y-6">
+          <StatGrid cols={4}>
+            <StatCard label="Total Institutes" value={stats?.totalInstitutes} />
+            <StatCard label="Active Institutes" value={stats?.activeInstitutes} variant="success" />
+            <StatCard label="Expiring Soon (7d)" value={stats?.expiringSoon} variant="warning" />
+            <StatCard label="Expired" value={stats?.expiredInstitutes} variant="danger" />
+            <StatCard label="Suspended" value={stats?.suspendedInstitutes} variant="warning" />
+            <StatCard label="Blocked" value={stats?.blockedInstitutes} variant="danger" />
+            <StatCard label="Pending Invoices" value={stats?.pendingInvoices} variant="warning" />
+            <StatCard label="Open Tickets" value={stats?.openTickets} variant="info" />
+            <StatCard label="Total Students" value={stats?.totalStudents} />
+            <StatCard label="Total Teachers" value={stats?.totalTeachers} />
+          </StatGrid>
+
+          <SectionCard title="Institutes by Status">
+            {statusData.length === 0 ? (
+              <EmptyState title="No institutes yet" />
+            ) : (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={statusData} margin={{ top: 16, right: 16, bottom: 8, left: 8 }}>
+                    <CartesianGrid vertical={false} stroke="#e1e0d9" />
+                    <XAxis dataKey="status" tick={{ fontSize: 12, fill: '#898781' }} axisLine={{ stroke: '#c3c2b7' }} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#898781' }} axisLine={false} tickLine={false} width={40} />
+                    <Tooltip contentStyle={{ fontSize: 13 }} />
+                    <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={64}>
+                      {statusData.map((d) => <Cell key={d.status} fill={STATUS_COLOR[d.status]} />)}
+                      <LabelList dataKey="value" position="top" style={{ fontSize: 12, fill: '#52514e' }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </SectionCard>
         </div>
       )}
     </>

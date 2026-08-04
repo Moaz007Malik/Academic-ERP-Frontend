@@ -4,6 +4,11 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
+import Modal from '../../components/common/Modal';
+import FilterBar from '../../components/common/FilterBar';
+import PaginatedTable from '../../components/common/PaginatedTable';
+import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 
 const statusVariant = {
   ACTIVE: 'success',
@@ -12,119 +17,139 @@ const statusVariant = {
   EXPIRED: 'danger',
 };
 
-async function instituteAction(id, action) {
-  await api.post(`/sa/institutes/${id}/${action}`);
-}
+const STATUS_OPTIONS = ['ACTIVE', 'SUSPENDED', 'BLOCKED', 'EXPIRED'];
 
 export default function InstitutesList() {
   const [institutes, setInstitutes] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [filters, setFilters] = useState({ search: '', status: '' });
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(null);
+  const [error, setError] = useState('');
+  const [renewTarget, setRenewTarget] = useState(null);
+  const [renewDays, setRenewDays] = useState('365');
+  const { submitting: renewing, run: runRenew } = useAsyncSubmit();
 
-  const load = () => {
+  const load = (page = 1, applied = filters) => {
     setLoading(true);
-    api.get('/sa/institutes')
-      .then((res) => setInstitutes(res.data.data))
+    const params = new URLSearchParams({ page, limit: 20 });
+    if (applied.search.trim()) params.set('search', applied.search.trim());
+    if (applied.status) params.set('status', applied.status);
+    api.get(`/sa/institutes?${params}`)
+      .then((res) => {
+        setInstitutes(res.data.data || []);
+        setPagination(res.data.pagination || { page: 1, totalPages: 1, total: 0 });
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(1, filters); }, []);
 
   const handleAction = async (id, action) => {
     setActing(id);
+    setError('');
     try {
-      await instituteAction(id, action);
-      load();
+      await api.post(`/sa/institutes/${id}/${action}`);
+      load(pagination.page || 1);
     } catch (err) {
-      alert(err.response?.data?.message || 'Action failed');
+      setError(err.response?.data?.message || 'Action failed');
     } finally {
       setActing(null);
     }
   };
 
-  const handleRenew = async (inst) => {
-    const days = prompt('Extend subscription by how many days?', '365');
-    if (!days) return;
-    const expiry = new Date();
-    expiry.setDate(expiry.getDate() + parseInt(days, 10));
-    setActing(inst.id);
-    try {
-      await api.put(`/sa/institutes/${inst.id}/renew`, {
-        expiryDate: expiry.toISOString(),
-        planId: inst.planId,
-        paymentRef: `MANUAL-${Date.now()}`,
-      });
-      load();
-    } catch (err) {
-      alert(err.response?.data?.message || 'Renewal failed');
-    } finally {
-      setActing(null);
-    }
+  const openRenew = (inst) => {
+    setRenewTarget(inst);
+    setRenewDays('365');
+    setError('');
   };
+
+  const handleRenew = async (e) => {
+    e.preventDefault();
+    setError('');
+    const { skipped } = await runRenew(async () => {
+      try {
+        const expiry = new Date();
+        expiry.setDate(expiry.getDate() + (parseInt(renewDays, 10) || 365));
+        await api.put(`/sa/institutes/${renewTarget.id}/renew`, {
+          expiryDate: expiry.toISOString(),
+          planId: renewTarget.planId,
+          paymentRef: `MANUAL-${Date.now()}`,
+        });
+        setRenewTarget(null);
+        load(pagination.page || 1);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Renewal failed');
+        throw err;
+      }
+    });
+    if (skipped) setError('Please wait...');
+  };
+
+  const columns = [
+    { key: 'code', label: 'Code', render: (i) => <span className="font-mono text-sm">{i.instituteCode}</span> },
+    { key: 'name', label: 'Name', render: (i) => <span className="text-sm font-medium text-gray-900">{i.name}</span> },
+    { key: 'plan', label: 'Plan', render: (i) => <span className="text-sm text-gray-700">{i.plan?.name || '—'}</span> },
+    { key: 'status', label: 'Status', render: (i) => <Badge variant={statusVariant[i.status]}>{i.status}</Badge> },
+    { key: 'expiry', label: 'Expiry', render: (i) => <span className="text-sm text-gray-700">{i.expiryDate ? new Date(i.expiryDate).toLocaleDateString() : '—'}</span> },
+    {
+      key: 'actions', label: '', render: (i) => (
+        <div className="flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
+          <Link to={`/sa/institutes/${i.id}`}><Button variant="ghost" className="!px-2 !py-1 text-xs">View</Button></Link>
+          {i.status !== 'ACTIVE' && (
+            <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === i.id} onClick={() => handleAction(i.id, 'activate')}>Activate</Button>
+          )}
+          {i.status === 'ACTIVE' && (
+            <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === i.id} onClick={() => handleAction(i.id, 'suspend')}>Suspend</Button>
+          )}
+          <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === i.id} onClick={() => openRenew(i)}>Renew</Button>
+          <Button variant="danger" className="!px-2 !py-1 text-xs" disabled={acting === i.id} onClick={() => handleAction(i.id, 'block')}>Block</Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <>
-      <PageTitle title="Institutes">
-        <Link to="/sa/institutes/new">
-          <Button>Create Institute</Button>
-        </Link>
+      <PageTitle title="Institutes" subtitle="Control institute access: suspend, block, or renew subscriptions.">
+        <Link to="/sa/institutes/new"><Button>Create Institute</Button></Link>
       </PageTitle>
 
-      <p className="mb-4 text-sm text-gray-500">
-        Control institute access: suspend, block, or renew subscriptions.
-      </p>
+      {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Code</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Plan</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Expiry</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {loading ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
-            ) : institutes.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No institutes yet</td></tr>
-            ) : (
-              institutes.map((inst) => (
-                <tr key={inst.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-mono">{inst.instituteCode}</td>
-                  <td className="px-4 py-3 text-sm">{inst.name}</td>
-                  <td className="px-4 py-3 text-sm">{inst.plan?.name || '—'}</td>
-                  <td className="px-4 py-3"><Badge variant={statusVariant[inst.status]}>{inst.status}</Badge></td>
-                  <td className="px-4 py-3 text-sm">{inst.expiryDate ? new Date(inst.expiryDate).toLocaleDateString() : '—'}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1">
-                      <Link to={`/sa/institutes/${inst.id}`}>
-                        <Button variant="ghost" className="!px-2 !py-1 text-xs">View</Button>
-                      </Link>
-                      {inst.status !== 'ACTIVE' && (
-                        <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === inst.id}
-                          onClick={() => handleAction(inst.id, 'activate')}>Activate</Button>
-                      )}
-                      {inst.status === 'ACTIVE' && (
-                        <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === inst.id}
-                          onClick={() => handleAction(inst.id, 'suspend')}>Suspend</Button>
-                      )}
-                      <Button variant="ghost" className="!px-2 !py-1 text-xs" disabled={acting === inst.id}
-                        onClick={() => handleRenew(inst)}>Renew</Button>
-                      <Button variant="danger" className="!px-2 !py-1 text-xs" disabled={acting === inst.id}
-                        onClick={() => handleAction(inst.id, 'block')}>Block</Button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <FilterBar
+        values={filters}
+        onChange={setFilters}
+        onApply={() => load(1, filters)}
+        onReset={() => { const cleared = { search: '', status: '' }; setFilters(cleared); load(1, cleared); }}
+        searchPlaceholder="Search name or code..."
+        filters={[{ key: 'status', label: 'Status', type: 'select', options: STATUS_OPTIONS.map((s) => ({ value: s, label: s })) }]}
+      />
+
+      <PaginatedTable
+        columns={columns}
+        rows={institutes}
+        loading={loading}
+        pagination={pagination}
+        onPageChange={load}
+        emptyTitle="No institutes found"
+      />
+
+      <Modal open={!!renewTarget} onClose={() => setRenewTarget(null)} title={`Renew — ${renewTarget?.name}`}>
+        <form onSubmit={handleRenew} className="space-y-3">
+          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
+          <Input
+            label="Extend subscription by (days)"
+            type="number"
+            min="1"
+            value={renewDays}
+            onChange={(e) => setRenewDays(e.target.value)}
+            required
+          />
+          <Button type="submit" disabled={renewing}>{renewing ? 'Renewing...' : 'Renew & Activate'}</Button>
+        </form>
+      </Modal>
     </>
   );
 }

@@ -3,6 +3,7 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
+import PaginatedTable from '../../components/common/PaginatedTable';
 
 function gradeVariant(grade, isPassed) {
   if (isPassed === false) return 'danger';
@@ -107,39 +108,21 @@ export default function StudentResults() {
 }
 
 function ResultTable({ rows, type }) {
+  const pctOf = (r) => r.percentage ?? (r.maxMarks ? Math.round((Number(r.totalMarks) / Number(r.maxMarks)) * 10000) / 100 : null);
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-100">
-      <table className="min-w-full text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">{type === 'degree' ? 'Course' : 'Subject'}</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Theory</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Practical</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Internal</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Total</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">%</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Grade</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Remarks</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {rows.map((r) => {
-            const pct = r.percentage ?? (r.maxMarks ? Math.round((Number(r.totalMarks) / Number(r.maxMarks)) * 10000) / 100 : null);
-            return (
-              <tr key={r.id} className="hover:bg-gray-50/60">
-                <td className="px-4 py-2.5 font-medium">{type === 'degree' ? r.course?.name : r.subject?.name}</td>
-                <td className="px-4 py-2.5">{r.theoryMarks ?? '—'}</td>
-                <td className="px-4 py-2.5">{r.practicalMarks ?? '—'}</td>
-                <td className="px-4 py-2.5">{r.internalMarks ?? '—'}</td>
-                <td className="px-4 py-2.5 font-medium">{r.totalMarks}/{r.maxMarks}</td>
-                <td className="px-4 py-2.5">{pct != null ? `${pct}%` : '—'}</td>
-                <td className="px-4 py-2.5"><Badge variant={gradeVariant(r.grade, r.isPassed)}>{r.grade}</Badge></td>
-                <td className="px-4 py-2.5 text-xs text-gray-500">{r.remarks || '—'}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <PaginatedTable
+      emptyTitle="No subjects"
+      columns={[
+        { key: 'name', label: type === 'degree' ? 'Course' : 'Subject', render: (r) => <span className="font-medium">{type === 'degree' ? r.degreeCourse?.name : r.subject?.name}</span> },
+        { key: 'theory', label: 'Theory', render: (r) => r.theoryMarks ?? '—' },
+        { key: 'practical', label: 'Practical', render: (r) => r.practicalMarks ?? '—' },
+        { key: 'internal', label: 'Internal', render: (r) => r.internalMarks ?? '—' },
+        { key: 'total', label: 'Total', render: (r) => <span className="font-medium">{r.totalMarks}/{r.maxMarks}</span> },
+        { key: 'pct', label: '%', render: (r) => { const pct = pctOf(r); return pct != null ? `${pct}%` : '—'; } },
+        { key: 'grade', label: 'Grade', render: (r) => <Badge variant={gradeVariant(r.grade, r.isPassed)}>{r.grade}</Badge> },
+        { key: 'remarks', label: 'Remarks', render: (r) => <span className="text-xs text-gray-500">{r.remarks || '—'}</span> },
+      ]}
+      rows={rows}
+    />
   );
 }

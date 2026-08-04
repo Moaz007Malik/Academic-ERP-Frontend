@@ -16,6 +16,7 @@ export const ADMIN_SIDEBAR_LINKS = [
   { to: '/admin/timetable', label: 'Timetable', module: MODULE_KEYS.TIMETABLE },
   { to: '/admin/idcard', label: 'Student ID Card', module: MODULE_KEYS.ID_CARD_DESIGNER },
   { to: '/admin/reports', label: 'Reports', module: MODULE_KEYS.REPORTS },
+  { to: '/admin/notifications', label: 'Notifications', roles: ['INSTITUTE_ADMIN', 'PRINCIPAL'] },
   { to: '/admin/settings', label: 'Profile Settings', module: MODULE_KEYS.PROFILE_SETTINGS },
   { to: '/admin/subscription', label: 'Subscription' },
   { to: '/admin/tickets', label: 'Support', module: MODULE_KEYS.TICKETS },

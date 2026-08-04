@@ -4,4 +4,5 @@ export const SA_SIDEBAR_LINKS = [
   { to: '/sa/plans', label: 'Plans' },
   { to: '/sa/invoices', label: 'Invoices' },
   { to: '/sa/tickets', label: 'Support Tickets' },
+  { to: '/sa/activity', label: 'Activity Logs' },
 ];

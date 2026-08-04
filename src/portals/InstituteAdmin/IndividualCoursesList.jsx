@@ -4,6 +4,7 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Breadcrumbs from '../../components/layout/Breadcrumbs';
 import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
 import Badge from '../../components/common/Badge';
 import PaginatedTable from '../../components/common/PaginatedTable';
 
@@ -18,11 +19,12 @@ export default function IndividualCoursesList() {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [pagination, setPagination] = useState({});
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
   const load = (page = 1) => {
     setLoading(true);
-    api.get(`/admin/individual-courses?page=${page}&limit=20`)
+    api.get('/admin/individual-courses', { params: { page, limit: 20, search: search || undefined } })
       .then((res) => {
         setCourses(res.data.data || []);
         setPagination(res.data.pagination || {});
@@ -30,7 +32,7 @@ export default function IndividualCoursesList() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [search]);
 
   const columns = [
     {
@@ -60,9 +62,12 @@ export default function IndividualCoursesList() {
   return (
     <>
       <Breadcrumbs items={[{ label: 'Dashboard', to: '/admin' }, { label: 'Individual Courses' }]} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <PageTitle title="Individual Courses" subtitle="Short courses independent of regular classes" />
         <Link to="/admin/individual-courses/new"><Button className="shadow-sm">+ New Course</Button></Link>
+      </div>
+      <div className="mb-4">
+        <Input placeholder="Search by name or code" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <PaginatedTable

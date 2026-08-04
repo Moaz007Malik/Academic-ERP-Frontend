@@ -31,6 +31,9 @@ export default function TeacherDetail() {
   if (!profile?.teacher) return <p className="text-red-600">Teacher not found.</p>;
 
   const t = profile.teacher;
+  const academicAssignments = t.assignments?.filter((a) => a.track === 'ACADEMIC') || [];
+  const individualCourseAssignments = t.assignments?.filter((a) => a.track === 'INDIVIDUAL_COURSE') || [];
+  const degreeCourseAssignments = t.assignments?.filter((a) => a.track === 'DEGREE') || [];
 
   return (
     <DetailPageLayout
@@ -52,8 +55,8 @@ export default function TeacherDetail() {
         <div className="space-y-6">
           <StatGrid cols={3}>
             <StatCard label="Monthly salary" value={Number(t.salary || 0).toLocaleString()} suffix=" PKR" />
-            <StatCard label="Assignments" value={t.assignments?.length || 0} variant="info" />
-            <StatCard label="Individual courses" value={t.individualCourses?.length || 0} />
+            <StatCard label="Assignments" value={academicAssignments.length} variant="info" />
+            <StatCard label="Individual courses" value={individualCourseAssignments.length} />
           </StatGrid>
           <SectionCard title="Personal & Employment">
             <InfoGrid items={[
@@ -77,22 +80,36 @@ export default function TeacherDetail() {
 
       {tab === 'assignments' && (
         <SectionCard title="Assigned Classes & Subjects">
-          {t.assignments?.length ? (
+          {academicAssignments.length ? (
             <div className="grid gap-2 sm:grid-cols-2">
-              {t.assignments.map((a) => (
+              {academicAssignments.map((a) => (
                 <div key={a.id} className="rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-sm">
-                  <span className="font-medium text-gray-800">{a.section?.batch?.name} — Section {a.section?.name}</span>
+                  {a.scope === 'CLASS' ? (
+                    <span className="font-medium text-gray-800">{a.academicClass?.name} (All Sections)</span>
+                  ) : (
+                    <span className="font-medium text-gray-800">{a.section?.batch?.name} — Section {a.section?.name}</span>
+                  )}
                   <span className="text-gray-500"> · {a.subject?.name}</span>
                 </div>
               ))}
             </div>
           ) : <EmptyState title="No assignments" />}
-          {t.individualCourses?.length > 0 && (
+          {degreeCourseAssignments.length > 0 && (
+            <div className="mt-5 border-t border-gray-100 pt-4">
+              <h4 className="mb-2 text-sm font-semibold text-gray-700">Degree Courses</h4>
+              <div className="flex flex-wrap gap-2">
+                {degreeCourseAssignments.map((a) => (
+                  <span key={a.id} className="rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-800">{a.degreeCourse?.name} ({a.degreeCourse?.code})</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {individualCourseAssignments.length > 0 && (
             <div className="mt-5 border-t border-gray-100 pt-4">
               <h4 className="mb-2 text-sm font-semibold text-gray-700">Individual Courses</h4>
               <div className="flex flex-wrap gap-2">
-                {t.individualCourses.map((c) => (
-                  <span key={c.id} className="rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-800">{c.course?.name} ({c.course?.code})</span>
+                {individualCourseAssignments.map((a) => (
+                  <span key={a.id} className="rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-800">{a.individualCourse?.name} ({a.individualCourse?.code})</span>
                 ))}
               </div>
             </div>

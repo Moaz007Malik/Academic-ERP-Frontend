@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Button from '../../components/common/Button';
@@ -9,11 +10,14 @@ import Badge from '../../components/common/Badge';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
 import { RowActions, confirmDelete } from '../../components/common/RowActions';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
+import FeesDashboard from './FeesDashboard';
+import { printFeeReceipt } from '../../utils/printReceipt';
 
 const MODULE_LABELS = { ACADEMIC: 'Academic', DEGREE: 'Degree', INDIVIDUAL_COURSE: 'Individual Course' };
 const MODULE_ICONS = { ACADEMIC: '🎓', DEGREE: '📘', INDIVIDUAL_COURSE: '📗' };
 
 export default function FeesPage() {
+  const instituteName = useSelector((s) => s.auth.user?.instituteName);
   const [modules, setModules] = useState([]);
   const [module, setModule] = useState(null);
   const [step, setStep] = useState(0);
@@ -22,7 +26,7 @@ export default function FeesPage() {
   const [feeDetail, setFeeDetail] = useState(null);
   const [structures, setStructures] = useState([]);
   const [feeRequests, setFeeRequests] = useState([]);
-  const [adminTab, setAdminTab] = useState('hub');
+  const [adminTab, setAdminTab] = useState('dashboard');
   const [openStruct, setOpenStruct] = useState(false);
   const [editStructId, setEditStructId] = useState(null);
   const [structForm, setStructForm] = useState({ frequency: 'MONTHLY' });
@@ -230,10 +234,10 @@ export default function FeesPage() {
       </div>
 
       <div className="mb-6 flex gap-1 rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
-        {['hub', 'structures', 'requests'].map((t) => (
+        {['dashboard', 'hub', 'structures', 'requests'].map((t) => (
           <button key={t} type="button" onClick={() => { setAdminTab(t); if (t === 'hub') resetHub(); }}
             className={`relative flex-1 rounded-lg px-4 py-2 text-sm font-medium capitalize transition ${adminTab === t ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
-            {t === 'hub' ? 'Finance Hub' : t === 'requests' ? 'Requests' : 'Structures'}
+            {t === 'dashboard' ? 'Dashboard' : t === 'hub' ? 'Finance Hub' : t === 'requests' ? 'Requests' : 'Structures'}
             {t === 'requests' && pendingCount > 0 && (
               <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${adminTab === t ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'}`}>
                 {pendingCount}
@@ -242,6 +246,8 @@ export default function FeesPage() {
           </button>
         ))}
       </div>
+
+      {adminTab === 'dashboard' && <FeesDashboard />}
 
       {adminTab === 'requests' && (
         <div className="space-y-3">
@@ -316,7 +322,7 @@ export default function FeesPage() {
               {hubLoading && !feeDetail ? (
                 <p className="text-sm text-gray-500">Loading...</p>
               ) : feeDetail ? (
-                <FeeDetailPanel module={module} data={feeDetail} onCollect={collect} submitting={submitting} />
+                <FeeDetailPanel module={module} data={feeDetail} onCollect={collect} submitting={submitting} instituteName={instituteName} />
               ) : (
                 <SectionCard title={step === 1 ? `Select ${MODULE_LABELS[module]}` : 'Select next level'}>
                   <div className="space-y-2">{renderList()}</div>
@@ -366,7 +372,7 @@ function ListRow({ title, subtitle, onClick, due }) {
   );
 }
 
-function FeeDetailPanel({ module, data, onCollect, submitting }) {
+function FeeDetailPanel({ module, data, onCollect, submitting, instituteName }) {
   if (!data) return <p className="text-gray-500">Loading fee details...</p>;
 
   const summary = data.summary || data.feeSummary;
@@ -437,7 +443,12 @@ function FeeDetailPanel({ module, data, onCollect, submitting }) {
                           <td className="px-3 py-2 font-medium">{payable.toLocaleString()} PKR</td>
                           <td className="px-3 py-2">{inst.dueDate ? new Date(inst.dueDate).toLocaleDateString() : '—'}</td>
                           <td className="px-3 py-2"><Badge variant={inst.status === 'PAID' ? 'success' : 'warning'}>{inst.status}</Badge></td>
-                          <td className="px-3 py-2">{inst.status === 'PENDING' && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(inst.id)}>Collect</Button>}</td>
+                          <td className="px-3 py-2">
+                            {inst.status === 'PENDING' && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(inst.id)}>Collect</Button>}
+                            {inst.status === 'PAID' && (
+                              <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => printFeeReceipt({ fee: { ...inst, feeStructure: plan.parentFee.feeStructure }, student, instituteName })}>Receipt</Button>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -476,7 +487,10 @@ function FeeDetailPanel({ module, data, onCollect, submitting }) {
                     <td className="px-3 py-2.5 font-medium">{payable.toLocaleString()} PKR</td>
                     <td className="px-3 py-2.5">{f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—'}</td>
                     <td className="px-3 py-2.5"><Badge variant={f.status === 'PAID' ? 'success' : 'warning'}>{f.status}</Badge></td>
-                    <td className="px-3 py-2.5">{f.status === 'PENDING' && !f.parentFeeId && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(f.id)}>Collect</Button>}</td>
+                    <td className="px-3 py-2.5">
+                      {f.status === 'PENDING' && !f.parentFeeId && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(f.id)}>Collect</Button>}
+                      {f.status === 'PAID' && <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => printFeeReceipt({ fee: f, student, instituteName })}>Receipt</Button>}
+                    </td>
                   </tr>
                 );
               })}

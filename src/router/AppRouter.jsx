@@ -6,6 +6,7 @@ import { getPortalRouteForRole, MODULE_KEYS } from '../utils/constants';
 import AuthGuard from '../components/guards/AuthGuard';
 import ModuleRouteGuard from '../components/guards/ModuleRouteGuard';
 import LoginPage from '../portals/LoginPage';
+import ForgotPasswordPage from '../portals/ForgotPasswordPage';
 import AccessDeniedPage from '../portals/AccessDeniedPage';
 import SuperAdminLayout from '../portals/SuperAdmin/SuperAdminLayout';
 import SuperAdminDashboard from '../portals/SuperAdmin/Dashboard';
@@ -15,6 +16,7 @@ import InstituteDetail from '../portals/SuperAdmin/InstituteDetail';
 import PlansList from '../portals/SuperAdmin/PlansList';
 import InvoicesList from '../portals/SuperAdmin/InvoicesList';
 import TicketsList from '../portals/SuperAdmin/TicketsList';
+import ActivityLogsList from '../portals/SuperAdmin/ActivityLogsList';
 import InstituteAdminLayout from '../portals/InstituteAdmin/InstituteAdminLayout';
 import InstituteAdminDashboard from '../portals/InstituteAdmin/Dashboard';
 import AcademicSetup from '../portals/InstituteAdmin/AcademicSetup';
@@ -40,6 +42,8 @@ import ProfileSettings from '../portals/InstituteAdmin/ProfileSettings';
 import PortalLogins from '../portals/InstituteAdmin/PortalLogins';
 import IdCardPage from '../portals/InstituteAdmin/IdCardPage';
 import ReportsPage from '../portals/InstituteAdmin/ReportsPage';
+import TimetablePage from '../portals/InstituteAdmin/TimetablePage';
+import NotificationsPage from '../portals/InstituteAdmin/NotificationsPage';
 import TeacherLayout from '../portals/Teacher/TeacherLayout';
 import TeacherDashboard from '../portals/Teacher/Dashboard';
 import TeacherClasses from '../portals/Teacher/Classes';
@@ -99,6 +103,7 @@ export default function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/access-denied" element={<AccessDeniedPage />} />
 
       <Route path="/sa" element={
@@ -113,10 +118,11 @@ export default function AppRouter() {
         <Route path="plans" element={<PlansList />} />
         <Route path="invoices" element={<InvoicesList />} />
         <Route path="tickets" element={<TicketsList />} />
+        <Route path="activity" element={<ActivityLogsList />} />
       </Route>
 
       <Route path="/admin" element={
-        <AuthGuard allowedRoles={['INSTITUTE_ADMIN', 'ACCOUNTANT', 'HR', 'LIBRARIAN', 'RECEPTIONIST', 'STAFF']}>
+        <AuthGuard allowedRoles={['INSTITUTE_ADMIN', 'PRINCIPAL', 'EXAM_CONTROLLER', 'ACCOUNTANT', 'HR', 'LIBRARIAN', 'RECEPTIONIST', 'STAFF']}>
           <InstituteAdminLayout />
         </AuthGuard>
       }>
@@ -141,9 +147,15 @@ export default function AppRouter() {
         <Route path="exams" element={<Mod moduleKey={MODULE_KEYS.RESULTS_EXAMS}><ExamsPage /></Mod>} />
         <Route path="results" element={<Mod moduleKey={MODULE_KEYS.RESULTS_EXAMS}><ResultsPage /></Mod>} />
         <Route path="attendance" element={<Mod moduleKey={MODULE_KEYS.ATTENDANCE}><AttendancePage /></Mod>} />
+        <Route path="timetable" element={<Mod moduleKey={MODULE_KEYS.TIMETABLE}><TimetablePage /></Mod>} />
         <Route path="fees" element={<Mod moduleKey={MODULE_KEYS.FEES_FINANCE}><FeesPage /></Mod>} />
         <Route path="idcard" element={<Mod moduleKey={MODULE_KEYS.ID_CARD_DESIGNER}><IdCardPage /></Mod>} />
         <Route path="reports" element={<Mod moduleKey={MODULE_KEYS.REPORTS}><ReportsPage /></Mod>} />
+        <Route path="notifications" element={
+          <AuthGuard allowedRoles={['INSTITUTE_ADMIN', 'PRINCIPAL']}>
+            <NotificationsPage />
+          </AuthGuard>
+        } />
         <Route path="settings" element={<Mod moduleKey={MODULE_KEYS.PROFILE_SETTINGS}><ProfileSettings /></Mod>} />
         <Route path="subscription" element={<SubscriptionPage />} />
         <Route path="tickets" element={<TicketsPage />} />

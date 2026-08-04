@@ -8,6 +8,8 @@ import Modal from '../../components/common/Modal';
 import Badge from '../../components/common/Badge';
 import PaginatedTable from '../../components/common/PaginatedTable';
 
+const STATUS_BADGE = { ACTIVE: 'success', INACTIVE: 'default', ARCHIVED: 'danger' };
+
 export default function DegreesList() {
   const navigate = useNavigate();
   const [degrees, setDegrees] = useState([]);
@@ -41,7 +43,7 @@ export default function DegreesList() {
     { key: 'name', label: 'Program', render: (d) => <span className="font-medium text-primary-600">{d.name}</span> },
     { key: 'code', label: 'Code' },
     { key: 'batches', label: 'Batches', render: (d) => d._count?.batches ?? 0 },
-    { key: 'status', label: 'Status', render: (d) => <Badge>{d.status}</Badge> },
+    { key: 'status', label: 'Status', render: (d) => <Badge variant={STATUS_BADGE[d.status] || 'default'}>{d.status}</Badge> },
   ];
 
   return (

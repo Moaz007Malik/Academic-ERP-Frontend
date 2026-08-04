@@ -6,9 +6,12 @@ import Input from '../../components/common/Input';
 import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
 import CredentialsRevealModal from '../../components/common/CredentialsRevealModal';
+import PaginatedTable from '../../components/common/PaginatedTable';
 
 const ROLE_LABELS = {
   INSTITUTE_ADMIN: 'Admin',
+  PRINCIPAL: 'Principal',
+  EXAM_CONTROLLER: 'Exam Controller',
   TEACHER: 'Teacher',
   STUDENT: 'Student',
   PARENT: 'Parent',
@@ -103,53 +106,38 @@ export default function PortalLogins() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Role</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Email</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Password</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">ID</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {loading ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
-            ) : filtered.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No portal users found</td></tr>
-            ) : (
-              filtered.map((u) => (
-                <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm">{u.firstName} {u.lastName}</td>
-                  <td className="px-4 py-3"><Badge>{ROLE_LABELS[u.role] || u.role}</Badge></td>
-                  <td className="px-4 py-3 text-sm font-mono">{u.email}</td>
-                  <td className="px-4 py-3 text-sm font-mono">
-                    {u.portalPassword ? (
-                      <span className="inline-flex items-center gap-2">
-                        <span>{u.portalPassword}</span>
-                        <button type="button" className="text-xs text-primary-600 hover:underline" onClick={() => copy(u.portalPassword)}>Copy</button>
-                      </span>
-                    ) : (
-                      <span className="text-gray-400 italic">Not set — reset to generate</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-500">
-                    {u.student?.rollNumber || u.teacher?.employeeCode || '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Button type="button" variant="secondary" className="text-xs" onClick={() => { setResetTarget(u); setCustomPassword(''); setError(''); }}>
-                      Reset password
-                    </Button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <PaginatedTable
+        loading={loading}
+        emptyTitle="No portal users found"
+        columns={[
+          { key: 'name', label: 'Name', render: (u) => <span className="text-sm">{u.firstName} {u.lastName}</span> },
+          { key: 'role', label: 'Role', render: (u) => <Badge>{ROLE_LABELS[u.role] || u.role}</Badge> },
+          { key: 'email', label: 'Email', render: (u) => <span className="text-sm font-mono">{u.email}</span> },
+          {
+            key: 'password', label: 'Password', render: (u) => (
+              <span className="text-sm font-mono">
+                {u.portalPassword ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span>{u.portalPassword}</span>
+                    <button type="button" className="text-xs text-primary-600 hover:underline" onClick={() => copy(u.portalPassword)}>Copy</button>
+                  </span>
+                ) : (
+                  <span className="text-gray-400 italic">Not set — reset to generate</span>
+                )}
+              </span>
+            ),
+          },
+          { key: 'id', label: 'ID', render: (u) => <span className="text-sm text-gray-500">{u.student?.rollNumber || u.teacher?.employeeCode || '—'}</span> },
+          {
+            key: 'actions', label: '', render: (u) => (
+              <Button type="button" variant="secondary" className="text-xs" onClick={() => { setResetTarget(u); setCustomPassword(''); setError(''); }}>
+                Reset password
+              </Button>
+            ),
+          },
+        ]}
+        rows={filtered}
+      />
 
       <p className="mt-3 text-xs text-gray-500">
         Passwords shown here match what users sign in with. If a user changes their own password in Profile Settings, the new password is updated here automatically.

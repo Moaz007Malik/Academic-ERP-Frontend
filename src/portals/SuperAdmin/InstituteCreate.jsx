@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Input from '../../components/common/Input';
+import Select from '../../components/common/Select';
 import Button from '../../components/common/Button';
 import CredentialsRevealModal from '../../components/common/CredentialsRevealModal';
 import ModulePicker from '../../components/modules/ModulePicker';
@@ -75,15 +76,11 @@ export default function InstituteCreate() {
           onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <Input label="Institute Code" required placeholder="e.g. GCU-LHR" value={form.instituteCode}
           onChange={(e) => setForm({ ...form, instituteCode: e.target.value.toUpperCase() })} />
-        <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Plan</label>
-          <select className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-            value={form.planId} onChange={(e) => onPlanChange(e.target.value)} required>
-            {plans.map((p) => (
-              <option key={p.id} value={p.id}>{p.name} — PKR {p.price}/{p.billingCycle}</option>
-            ))}
-          </select>
-        </div>
+        <Select label="Plan" value={form.planId} onChange={(e) => onPlanChange(e.target.value)} required>
+          {plans.map((p) => (
+            <option key={p.id} value={p.id}>{p.name} — PKR {p.price}/{p.billingCycle}</option>
+          ))}
+        </Select>
         <Input label="Admin Email" type="text" inputMode="email" required value={form.adminEmail}
           onChange={(e) => setForm({ ...form, adminEmail: e.target.value })} />
         <div className="grid grid-cols-2 gap-3">

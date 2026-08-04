@@ -18,6 +18,8 @@ const statusVariant = {
   EXPIRED: 'danger',
 };
 
+const invoiceStatusVariant = { PENDING: 'warning', PAID: 'success', CANCELLED: 'danger' };
+
 export default function InstituteDetail() {
   const { id } = useParams();
   const [institute, setInstitute] = useState(null);
@@ -213,7 +215,7 @@ export default function InstituteDetail() {
                     <td className="py-2 pr-4 font-mono">{inv.invoiceNumber}</td>
                     <td className="py-2 pr-4">{inv.type}</td>
                     <td className="py-2 pr-4">{inv.amount?.toLocaleString()}</td>
-                    <td className="py-2 pr-4"><Badge>{inv.status}</Badge></td>
+                    <td className="py-2 pr-4"><Badge variant={invoiceStatusVariant[inv.status] || 'default'}>{inv.status}</Badge></td>
                     <td className="py-2">{inv.issuedAt ? new Date(inv.issuedAt).toLocaleDateString() : '—'}</td>
                   </tr>
                 ))}

@@ -5,6 +5,7 @@ import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import Select from '../../components/common/Select';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
+import PaginatedTable from '../../components/common/PaginatedTable';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 
 const STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'LEAVE'];
@@ -177,39 +178,30 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Roll</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Student</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {students.map((s) => (
-                  <tr key={s.id} className="transition hover:bg-gray-50/80">
-                    <td className="px-4 py-3 font-mono text-xs text-gray-600">{s.rollNumber}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900">{s.firstName} {s.lastName}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {STATUSES.map((st) => (
-                          <button
-                            key={st}
-                            type="button"
-                            onClick={() => setRecords({ ...records, [s.id]: st })}
-                            className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${(records[s.id] || 'PRESENT') === st ? STATUS_BTN[st] : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'}`}
-                          >
-                            {st.charAt(0) + st.slice(1).toLowerCase()}
-                          </button>
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PaginatedTable
+            columns={[
+              { key: 'rollNumber', label: 'Roll', render: (s) => <span className="font-mono text-xs text-gray-600">{s.rollNumber}</span> },
+              { key: 'name', label: 'Student', render: (s) => <span className="font-medium text-gray-900">{s.firstName} {s.lastName}</span> },
+              {
+                key: 'status', label: 'Status', render: (s) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {STATUSES.map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setRecords({ ...records, [s.id]: st })}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${(records[s.id] || 'PRESENT') === st ? STATUS_BTN[st] : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'}`}
+                      >
+                        {st.charAt(0) + st.slice(1).toLowerCase()}
+                      </button>
+                    ))}
+                  </div>
+                ),
+              },
+            ]}
+            rows={students}
+            emptyTitle="No students in this section"
+          />
           <div className="sticky bottom-4 flex justify-end">
             <Button disabled={submitting} onClick={save} className="shadow-lg">{submitting ? 'Saving...' : 'Save Attendance'}</Button>
           </div>
@@ -230,28 +222,15 @@ export default function AttendancePage() {
               <StatCard label="Leave" value={viewSummary.LEAVE} variant="info" />
             </StatGrid>
           )}
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Roll</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {savedRecords.length === 0 ? (
-                  <tr><td colSpan={3} className="px-4 py-12 text-center text-gray-400">No attendance marked for this date yet</td></tr>
-                ) : savedRecords.map((r) => (
-                  <tr key={r.id} className="transition hover:bg-gray-50/70">
-                    <td className="px-4 py-3 font-mono text-xs">{r.student?.rollNumber}</td>
-                    <td className="px-4 py-3 font-medium">{r.student?.firstName} {r.student?.lastName}</td>
-                    <td className="px-4 py-3"><Badge variant={STATUS_STYLE[r.status] || 'default'}>{r.status}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PaginatedTable
+            columns={[
+              { key: 'rollNumber', label: 'Roll', render: (r) => <span className="font-mono text-xs">{r.student?.rollNumber}</span> },
+              { key: 'name', label: 'Name', render: (r) => <span className="font-medium">{r.student?.firstName} {r.student?.lastName}</span> },
+              { key: 'status', label: 'Status', render: (r) => <Badge variant={STATUS_STYLE[r.status] || 'default'}>{r.status}</Badge> },
+            ]}
+            rows={savedRecords}
+            emptyTitle="No attendance marked for this date yet"
+          />
         </div>
       )}
 

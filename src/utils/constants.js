@@ -101,6 +101,8 @@ export const PORTAL_TYPES = {
 export const PORTAL_ROUTES = {
   SUPER_ADMIN: '/sa',
   INSTITUTE_ADMIN: '/admin',
+  PRINCIPAL: '/admin',
+  EXAM_CONTROLLER: '/admin',
   ACCOUNTANT: '/admin',
   HR: '/admin',
   LIBRARIAN: '/admin',

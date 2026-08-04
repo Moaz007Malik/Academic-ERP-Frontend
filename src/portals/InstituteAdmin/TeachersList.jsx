@@ -10,13 +10,18 @@ import Modal from '../../components/common/Modal';
 import { RowActions, confirmDelete } from '../../components/common/RowActions';
 import DocumentManager from '../../components/documents/DocumentManager';
 import CredentialsRevealModal from '../../components/common/CredentialsRevealModal';
+import FilterBar from '../../components/common/FilterBar';
+import { EmptyState } from '../../components/layout/DetailPageLayout';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 
 const STATUS_OPTIONS = ['ACTIVE', 'INACTIVE', 'RESIGNED'];
+const STATUS_BADGE = { ACTIVE: 'success', INACTIVE: 'default', RESIGNED: 'danger' };
 
 export default function TeachersList() {
   const [teachers, setTeachers] = useState([]);
   const [structure, setStructure] = useState({ departments: [], sections: [] });
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [filters, setFilters] = useState({ search: '', status: '' });
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -33,21 +38,24 @@ export default function TeachersList() {
     (c.subjects || []).map((s) => ({ ...s, courseName: c.name, deptName: c.department?.name }))
   ) || [];
 
-  const load = () => {
+  const loadTeachers = (page = 1, applied = filters) => {
     setLoading(true);
-    Promise.all([
-      api.get('/admin/teachers?limit=100'),
-      api.get('/admin/academic/structure'),
-    ])
-      .then(([tRes, aRes]) => {
-        setTeachers(tRes.data.data || []);
-        setStructure(aRes.data.data || {});
+    const params = new URLSearchParams({ page, limit: 20 });
+    if (applied.search.trim()) params.set('search', applied.search.trim());
+    if (applied.status) params.set('status', applied.status);
+    api.get(`/admin/teachers?${params}`)
+      .then((res) => {
+        setTeachers(res.data.data || []);
+        setPagination(res.data.pagination || { page: 1, totalPages: 1, total: 0 });
       })
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    api.get('/admin/academic/structure').then((res) => setStructure(res.data.data || {})).catch(console.error);
+    loadTeachers(1, filters);
+  }, []);
 
   const openAdd = () => {
     setEditId(null);
@@ -77,16 +85,17 @@ export default function TeachersList() {
       try {
         if (editId) {
           await api.put(`/admin/teachers/${editId}`, form);
+          loadTeachers(pagination.page || 1);
         } else {
           const res = await api.post('/admin/teachers', form);
           const creds = res.data.data?.portalCredentials;
           if (creds?.email) {
             setRevealedCreds(creds);
           }
+          loadTeachers(1);
         }
         setOpen(false);
         setForm({ createPortalAccount: true });
-        load();
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to save teacher');
         throw err;
@@ -99,7 +108,7 @@ export default function TeachersList() {
     if (!confirmDelete(`Delete teacher ${t.firstName} ${t.lastName}?`)) return;
     try {
       await api.delete(`/admin/teachers/${t.id}`);
-      load();
+      loadTeachers(pagination.page || 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete');
     }
@@ -113,7 +122,7 @@ export default function TeachersList() {
         await api.post(`/admin/teachers/${assignOpen.id}/assignments`, assignForm);
         setAssignOpen(null);
         setAssignForm({});
-        load();
+        loadTeachers(pagination.page || 1);
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to assign');
         throw err;
@@ -125,7 +134,7 @@ export default function TeachersList() {
   const removeAssignment = async (assignmentId) => {
     if (!confirmDelete('Remove this class/subject assignment?')) return;
     await api.delete(`/admin/teachers/assignments/${assignmentId}`);
-    load();
+    loadTeachers(pagination.page || 1);
   };
 
   const initials = (t) => `${(t.firstName || '?')[0]}${(t.lastName || '')[0] || ''}`.toUpperCase();
@@ -138,9 +147,19 @@ export default function TeachersList() {
       </div>
       {error && !open && !assignOpen && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
 
-      {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
+      <FilterBar
+        values={filters}
+        onChange={setFilters}
+        onApply={() => loadTeachers(1, filters)}
+        onReset={() => { const cleared = { search: '', status: '' }; setFilters(cleared); loadTeachers(1, cleared); }}
+        searchPlaceholder="Search name or employee code..."
+        filters={[{ key: 'status', label: 'Status', type: 'select', options: STATUS_OPTIONS.map((s) => ({ value: s, label: s })) }]}
+      />
+
+      {loading ? <p className="text-sm text-gray-500">Loading...</p> : !teachers.length ? (
+        <EmptyState title="No teachers found" message="Try adjusting your filters, or add a new teacher to get started." />
+      ) : (
         <div className="space-y-4">
-          {!teachers.length && <p className="text-sm text-gray-400">No teachers added yet.</p>}
           {teachers.map((t) => (
             <div key={t.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -160,8 +179,8 @@ export default function TeachersList() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="success">{t.status}</Badge>
-                  <Button variant="secondary" className="text-xs" onClick={() => { setAssignOpen(t); setError(''); }}>Assign</Button>
+                  <Badge variant={STATUS_BADGE[t.status] || 'default'}>{t.status}</Badge>
+                  <Button variant="secondary" className="text-xs" onClick={() => { setAssignOpen(t); setAssignForm({ scope: 'CLASS' }); setError(''); }}>Assign</Button>
                   <Button variant="ghost" className="text-xs" onClick={() => setDocsFor(t)}>Documents</Button>
                   <RowActions onEdit={() => openEdit(t)} onDelete={() => handleDelete(t)} />
                 </div>
@@ -170,7 +189,9 @@ export default function TeachersList() {
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
                   {t.assignments.map((a) => (
                     <span key={a.id} className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-800">
-                      {a.section?.batch?.name} {a.section?.name} — {a.subject?.name}
+                      {a.scope === 'CLASS'
+                        ? <>{a.academicClass?.name} (All Sections) — {a.subject?.name}</>
+                        : <>{a.section?.batch?.name} {a.section?.name} — {a.subject?.name}</>}
                       <button type="button" className="font-bold text-red-500 hover:text-red-700" onClick={() => removeAssignment(a.id)}>×</button>
                     </span>
                   ))}
@@ -178,6 +199,15 @@ export default function TeachersList() {
               )}
             </div>
           ))}
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm">
+              <span className="text-gray-500">{pagination.total} total · Page {pagination.page} of {pagination.totalPages}</span>
+              <div className="flex gap-2">
+                <Button variant="secondary" className="px-3 py-1 text-xs" disabled={pagination.page <= 1} onClick={() => loadTeachers(pagination.page - 1)}>Previous</Button>
+                <Button variant="secondary" className="px-3 py-1 text-xs" disabled={pagination.page >= pagination.totalPages} onClick={() => loadTeachers(pagination.page + 1)}>Next</Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -208,12 +238,42 @@ export default function TeachersList() {
       <Modal open={!!assignOpen} onClose={() => setAssignOpen(null)} title={`Assign — ${assignOpen?.firstName}`}>
         <form onSubmit={handleAssign} className="space-y-3">
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
-          <Select label="Section" value={assignForm.sectionId || ''} onChange={(e) => setAssignForm({ ...assignForm, sectionId: e.target.value })} required>
-            <option value="">Select section</option>
-            {structure.sections?.map((s) => (
-              <option key={s.id} value={s.id}>{s.batch?.name} — Section {s.name}</option>
-            ))}
-          </Select>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">Assign to</label>
+            <div className="flex gap-4 text-sm">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  checked={(assignForm.scope || 'CLASS') === 'CLASS'}
+                  onChange={() => setAssignForm({ ...assignForm, scope: 'CLASS', sectionId: undefined })}
+                />
+                Whole Class (all sections)
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  checked={assignForm.scope === 'SECTION'}
+                  onChange={() => setAssignForm({ ...assignForm, scope: 'SECTION', classId: undefined })}
+                />
+                One Section only
+              </label>
+            </div>
+          </div>
+          {assignForm.scope === 'SECTION' ? (
+            <Select label="Section" value={assignForm.sectionId || ''} onChange={(e) => setAssignForm({ ...assignForm, sectionId: e.target.value })} required>
+              <option value="">Select section</option>
+              {structure.sections?.map((s) => (
+                <option key={s.id} value={s.id}>{s.batch?.name} — Section {s.name}</option>
+              ))}
+            </Select>
+          ) : (
+            <Select label="Class" value={assignForm.classId || ''} onChange={(e) => setAssignForm({ ...assignForm, classId: e.target.value })} required>
+              <option value="">Select class</option>
+              {structure.classes?.map((c) => (
+                <option key={c.id} value={c.id}>{c.department?.name} — {c.name}</option>
+              ))}
+            </Select>
+          )}
           <Select label="Subject" value={assignForm.subjectId || ''} onChange={(e) => setAssignForm({ ...assignForm, subjectId: e.target.value })} required>
             <option value="">Select subject</option>
             {allSubjects.map((s) => (

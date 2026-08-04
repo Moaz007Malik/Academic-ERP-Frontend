@@ -4,6 +4,13 @@ import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
+import PaginatedTable from '../../components/common/PaginatedTable';
+
+function feeSource(f) {
+  if (f.degreeStudent) return { label: `Degree — ${f.degreeStudent.batch?.degree?.name || ''}`, variant: 'success' };
+  if (f.individualCourseEnrollment) return { label: `Course — ${f.individualCourseEnrollment.course?.name || ''}`, variant: 'warning' };
+  return { label: 'Academic', variant: 'info' };
+}
 
 export default function StudentFees() {
   const [data, setData] = useState({ fees: [], pending: [], paid: [], installmentPlans: [] });
@@ -90,41 +97,24 @@ export default function StudentFees() {
           </div>
         </div>
       ) : (
-        <table className="min-w-full rounded-xl border bg-white text-sm shadow-sm">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left">Fee Type</th>
-              <th className="px-4 py-3 text-left">Original</th>
-              <th className="px-4 py-3 text-left">Discount</th>
-              <th className="px-4 py-3 text-left">Payable</th>
-              <th className="px-4 py-3 text-left">Due Date</th>
-              <th className="px-4 py-3 text-left">Status</th>
-              <th className="px-4 py-3 text-left">Source</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {list?.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No records</td></tr>
-            ) : list?.map((f) => {
-              const original = Number(f.amount || 0);
-              const discount = Number(f.discount || 0);
-              const payable = Math.max(0, original + Number(f.fine || 0) - discount);
-              return (
-              <tr key={f.id}>
-                <td className="px-4 py-3">{f.feeStructure?.name}{f.installmentNo ? ` (#${f.installmentNo})` : ''}</td>
-                <td className="px-4 py-3">Rs. {original.toLocaleString()}</td>
-                <td className="px-4 py-3">{discount > 0 ? `Rs. ${discount.toLocaleString()}` : '—'}</td>
-                <td className="px-4 py-3 font-medium">Rs. {payable.toLocaleString()}</td>
-                <td className="px-4 py-3">{f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—'}</td>
-                <td className="px-4 py-3"><Badge variant={f.status === 'PAID' ? 'success' : 'warning'}>{f.status}</Badge></td>
-                <td className="px-4 py-3 text-xs text-gray-500">
-                  {f.degreeStudent ? `Degree — ${f.degreeStudent.batch?.degree?.name || ''}` : f.individualCourseEnrollment ? `Course — ${f.individualCourseEnrollment.course?.name}` : 'Academic'}
-                </td>
-              </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <PaginatedTable
+          emptyTitle="No records"
+          columns={[
+            { key: 'feeType', label: 'Fee Type', render: (f) => <span>{f.feeStructure?.name}{f.installmentNo ? ` (#${f.installmentNo})` : ''}</span> },
+            { key: 'original', label: 'Original', render: (f) => `Rs. ${Number(f.amount || 0).toLocaleString()}` },
+            { key: 'discount', label: 'Discount', render: (f) => Number(f.discount || 0) > 0 ? `Rs. ${Number(f.discount).toLocaleString()}` : '—' },
+            {
+              key: 'payable', label: 'Payable', render: (f) => {
+                const payable = Math.max(0, Number(f.amount || 0) + Number(f.fine || 0) - Number(f.discount || 0));
+                return <span className="font-medium">Rs. {payable.toLocaleString()}</span>;
+              },
+            },
+            { key: 'dueDate', label: 'Due Date', render: (f) => f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—' },
+            { key: 'status', label: 'Status', render: (f) => <Badge variant={f.status === 'PAID' ? 'success' : 'warning'}>{f.status}</Badge> },
+            { key: 'source', label: 'Source', render: (f) => <Badge variant={feeSource(f).variant}>{feeSource(f).label}</Badge> },
+          ]}
+          rows={list || []}
+        />
       )}
     </>
   );
