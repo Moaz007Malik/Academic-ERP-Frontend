@@ -3,6 +3,8 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
+import PaginatedTable from '../../components/common/PaginatedTable';
+import { EmptyState } from '../../components/layout/DetailPageLayout';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 
 export default function TeacherMarks() {
@@ -71,34 +73,34 @@ export default function TeacherMarks() {
         </Select>
       </div>
       {exam && <p className="mb-4 text-sm text-gray-600">Max: {exam.theoryMax}+{exam.practicalMax}+{exam.internalMax}</p>}
-      {examId && sectionId && subjectId && students.length > 0 && (
-        <>
-          <table className="min-w-full rounded-xl border text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left">Roll</th>
-                <th className="px-3 py-2 text-left">Name</th>
-                <th className="px-3 py-2">Theory</th>
-                <th className="px-3 py-2">Practical</th>
-                <th className="px-3 py-2">Internal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s) => (
-                <tr key={s.id} className="border-t">
-                  <td className="px-3 py-2">{s.rollNumber}</td>
-                  <td className="px-3 py-2">{s.firstName} {s.lastName}</td>
-                  {['theory', 'practical', 'internal'].map((f) => (
-                    <td key={f} className="px-3 py-2 text-center">
-                      <input type="number" className="w-16 rounded border px-1 py-0.5" value={marks[s.id]?.[f] ?? ''} onChange={(e) => setMarks({ ...marks, [s.id]: { ...marks[s.id], [f]: e.target.value } })} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Button className="mt-4" disabled={submitting} onClick={save}>{submitting ? 'Saving...' : 'Save Marks'}</Button>
-        </>
+      {examId && sectionId && subjectId && (
+        students.length > 0 ? (
+          <>
+            <PaginatedTable
+              columns={[
+                { key: 'roll', label: 'Roll', render: (s) => <span className="font-mono text-xs text-gray-600">{s.rollNumber}</span> },
+                { key: 'name', label: 'Name', render: (s) => <span className="font-medium text-gray-900">{s.firstName} {s.lastName}</span> },
+                ...['theory', 'practical', 'internal'].map((f) => ({
+                  key: f,
+                  label: f.charAt(0).toUpperCase() + f.slice(1),
+                  render: (s) => (
+                    <input
+                      type="number"
+                      className="w-16 rounded-lg border border-gray-300 px-2 py-1 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                      value={marks[s.id]?.[f] ?? ''}
+                      onChange={(e) => setMarks({ ...marks, [s.id]: { ...marks[s.id], [f]: e.target.value } })}
+                    />
+                  ),
+                })),
+              ]}
+              rows={students}
+              emptyTitle="No students in this section"
+            />
+            <Button className="mt-4" disabled={submitting} onClick={save}>{submitting ? 'Saving...' : 'Save Marks'}</Button>
+          </>
+        ) : (
+          <EmptyState title="No students in this section" />
+        )
       )}
     </>
   );

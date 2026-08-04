@@ -17,6 +17,13 @@ import PlansList from '../portals/SuperAdmin/PlansList';
 import InvoicesList from '../portals/SuperAdmin/InvoicesList';
 import TicketsList from '../portals/SuperAdmin/TicketsList';
 import ActivityLogsList from '../portals/SuperAdmin/ActivityLogsList';
+import SaUsersList from '../portals/SuperAdmin/UsersList';
+import SaSubscriptionsList from '../portals/SuperAdmin/SubscriptionsList';
+import SaReportsPage from '../portals/SuperAdmin/ReportsPage';
+import SaAnalyticsPage from '../portals/SuperAdmin/AnalyticsPage';
+import SaSettingsPage from '../portals/SuperAdmin/SettingsPage';
+import SaProfilePage from '../portals/SuperAdmin/ProfilePage';
+import SaPermissionsPage from '../portals/SuperAdmin/PermissionsPage';
 import InstituteAdminLayout from '../portals/InstituteAdmin/InstituteAdminLayout';
 import InstituteAdminDashboard from '../portals/InstituteAdmin/Dashboard';
 import AcademicSetup from '../portals/InstituteAdmin/AcademicSetup';
@@ -119,6 +126,13 @@ export default function AppRouter() {
         <Route path="invoices" element={<InvoicesList />} />
         <Route path="tickets" element={<TicketsList />} />
         <Route path="activity" element={<ActivityLogsList />} />
+        <Route path="users" element={<SaUsersList />} />
+        <Route path="subscriptions" element={<SaSubscriptionsList />} />
+        <Route path="reports" element={<SaReportsPage />} />
+        <Route path="analytics" element={<SaAnalyticsPage />} />
+        <Route path="settings" element={<SaSettingsPage />} />
+        <Route path="profile" element={<SaProfilePage />} />
+        <Route path="permissions" element={<SaPermissionsPage />} />
       </Route>
 
       <Route path="/admin" element={

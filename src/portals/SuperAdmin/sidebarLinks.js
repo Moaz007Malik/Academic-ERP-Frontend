@@ -1,8 +1,15 @@
 export const SA_SIDEBAR_LINKS = [
   { to: '/sa', label: 'Dashboard', end: true },
   { to: '/sa/institutes', label: 'Institutes' },
+  { to: '/sa/users', label: 'Users' },
+  { to: '/sa/subscriptions', label: 'Subscriptions' },
   { to: '/sa/plans', label: 'Plans' },
   { to: '/sa/invoices', label: 'Invoices' },
+  { to: '/sa/reports', label: 'Reports' },
+  { to: '/sa/analytics', label: 'Analytics' },
   { to: '/sa/tickets', label: 'Support Tickets' },
   { to: '/sa/activity', label: 'Activity Logs' },
+  { to: '/sa/permissions', label: 'Permissions' },
+  { to: '/sa/settings', label: 'Settings' },
+  { to: '/sa/profile', label: 'My Profile' },
 ];

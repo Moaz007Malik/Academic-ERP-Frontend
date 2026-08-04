@@ -1,43 +1,50 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
+import Badge from '../../components/common/Badge';
+import PaginatedTable from '../../components/common/PaginatedTable';
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday' };
+const TRACK_VARIANT = { ACADEMIC: 'info', DEGREE: 'success', INDIVIDUAL_COURSE: 'warning' };
+const TRACK_LABEL = { ACADEMIC: 'Academic', DEGREE: 'Degree', INDIVIDUAL_COURSE: 'Individual Course' };
+
+function slotTitle(t) {
+  return t.subject?.name || t.degreeCourse?.name || t.individualCourse?.name || 'Untitled';
+}
+
+function slotClass(t) {
+  if (t.section) return `${t.section.batch?.name} / ${t.section.name}`;
+  if (t.degreeCourse?.semester) return `Semester ${t.degreeCourse.semester.number}`;
+  return '—';
+}
 
 export default function TeacherTimetable() {
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/teacher/timetable').then((res) => setItems(res.data.data || []));
+    api.get('/teacher/timetable')
+      .then((res) => setItems(res.data.data || []))
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <>
-      <PageTitle title="My Timetable" />
-      <div className="overflow-x-auto rounded-xl border bg-white shadow-sm">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-2 text-left">Day</th>
-              <th className="px-4 py-2 text-left">Time</th>
-              <th className="px-4 py-2 text-left">Subject</th>
-              <th className="px-4 py-2 text-left">Class</th>
-              <th className="px-4 py-2 text-left">Room</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {items.map((t) => (
-              <tr key={t.id}>
-                <td className="px-4 py-2">{DAYS[t.dayOfWeek] || t.dayOfWeek}</td>
-                <td className="px-4 py-2">{t.startTime} – {t.endTime}</td>
-                <td className="px-4 py-2">{t.subject?.name}</td>
-                <td className="px-4 py-2">{t.section?.batch?.name} / {t.section?.name}</td>
-                <td className="px-4 py-2">{t.room || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PageTitle title="My Timetable" subtitle="Academic, Degree, and Individual Course classes in one view" />
+      <PaginatedTable
+        loading={loading}
+        emptyTitle="No timetable assigned yet"
+        columns={[
+          { key: 'day', label: 'Day', render: (t) => DAYS[t.dayOfWeek] || t.dayOfWeek },
+          { key: 'time', label: 'Time', render: (t) => `${t.startTime} – ${t.endTime}` },
+          { key: 'title', label: 'Subject / Course', render: (t) => <span className="font-medium">{slotTitle(t)}</span> },
+          { key: 'track', label: 'Track', render: (t) => <Badge variant={TRACK_VARIANT[t.track] || 'default'}>{TRACK_LABEL[t.track] || t.track}</Badge> },
+          { key: 'class', label: 'Class', render: (t) => slotClass(t) },
+          { key: 'room', label: 'Room', render: (t) => t.room || '—' },
+        ]}
+        rows={items}
+      />
     </>
   );
 }
