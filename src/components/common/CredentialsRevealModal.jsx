@@ -40,14 +40,14 @@ export default function CredentialsRevealModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white shadow-xl" role="dialog" aria-modal="true">
-        <div className="border-b border-gray-200 px-6 py-4">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl ring-1 ring-orange-100" role="dialog" aria-modal="true">
+        <div className="rounded-t-2xl border-b border-orange-100 bg-orange-50/60 px-6 py-4">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
           {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
         </div>
 
         <div className="space-y-4 p-6">
-          <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2">
+          <p className="text-sm text-orange-800 bg-orange-50 rounded-xl px-3 py-2">
             Save these credentials. You can also view them later under Portal Logins.
           </p>
 
@@ -76,7 +76,7 @@ export default function CredentialsRevealModal({
           )}
         </div>
 
-        <div className="flex justify-end border-t border-gray-200 px-6 py-4">
+        <div className="flex justify-end border-t border-orange-100 px-6 py-4">
           <Button type="button" disabled={!okEnabled} onClick={onConfirm}>
             {okEnabled ? 'OK' : `OK (${countdown})`}
           </Button>
@@ -95,7 +95,7 @@ function CredentialRow({ label, value, onCopy }) {
           type="text"
           readOnly
           value={value}
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm"
+          className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm"
         />
         <Button type="button" variant="secondary" className="shrink-0 px-3" onClick={onCopy}>
           Copy

@@ -45,20 +45,20 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen bg-white">
       {/* Left panel — brand + pitch (hidden on small screens) */}
-      <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-primary-900 lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-red-700 via-orange-600 to-orange-400 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-teal-500/20 blur-3xl" />
-          <div className="absolute right-0 top-1/3 h-80 w-80 rounded-full bg-orange-500/15 blur-3xl" />
-          <div className="absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-primary-500/20 blur-3xl" />
+          <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-green-400/20 blur-3xl" />
+          <div className="absolute right-0 top-1/3 h-80 w-80 rounded-full bg-red-400/20 blur-3xl" />
+          <div className="absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
         </div>
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-xl font-bold text-white ring-1 ring-white/20">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-xl font-bold text-white ring-1 ring-white/25">
             A
           </div>
           <div>
             <p className="text-sm font-bold tracking-wide text-white">ACADEMIC ERP</p>
-            <p className="text-xs font-medium tracking-wider text-slate-400">INSTITUTE PLATFORM</p>
+            <p className="text-xs font-medium tracking-wider text-orange-100">INSTITUTE PLATFORM</p>
           </div>
         </div>
 
@@ -66,16 +66,16 @@ export default function LoginPage() {
           <h1 className="text-4xl font-bold leading-tight text-white">
             One workspace for classes, fees, attendance &amp; results.
           </h1>
-          <p className="max-w-md text-slate-300">
+          <p className="max-w-md text-orange-50">
             The staff platform for your institute — teachers, admins, and finance, all in one place.
           </p>
-          <div className="h-1 w-24 rounded-full bg-gradient-to-r from-teal-400 via-orange-400 to-primary-400" />
+          <div className="h-1 w-24 rounded-full bg-gradient-to-r from-white via-orange-200 to-green-200" />
         </div>
 
-        <div className="relative z-10 space-y-3 rounded-2xl border border-white/10 bg-white/5 p-2">
+        <div className="relative z-10 space-y-3 rounded-2xl border border-white/20 bg-white/10 p-2">
           {FEATURES.map((f) => (
-            <div key={f.text} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-200">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-base">
+            <div key={f.text} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-base">
                 {f.icon}
               </span>
               {f.text}

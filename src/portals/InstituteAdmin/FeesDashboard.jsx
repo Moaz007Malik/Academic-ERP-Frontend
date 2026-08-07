@@ -9,7 +9,7 @@ import { printFeeReceipt } from '../../utils/printReceipt';
 
 // Validated categorical triad (dataviz skill reference palette, slots 1-3 — pass all-pairs CVD
 // checks in both light/dark) — used ONLY for track identity, never for paid/pending/overdue status.
-const TRACK_COLOR = { ACADEMIC: '#2a78d6', DEGREE: '#eb6834', INDIVIDUAL_COURSE: '#1baf7a' };
+const TRACK_COLOR = { ACADEMIC: '#dc2626', DEGREE: '#ea580c', INDIVIDUAL_COURSE: '#16a34a' };
 const TRACK_LABEL = { ACADEMIC: 'Academic', DEGREE: 'Degree', INDIVIDUAL_COURSE: 'Individual Course' };
 
 function money(n) {

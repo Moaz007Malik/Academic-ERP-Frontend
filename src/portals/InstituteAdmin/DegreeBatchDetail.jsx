@@ -374,7 +374,7 @@ export default function DegreeBatchDetail() {
               <Input label="Guardian Phone" value={admitForm.newStudent?.guardianPhone || ''} onChange={(e) => setAdmitForm({ ...admitForm, newStudent: { ...admitForm.newStudent, guardianPhone: e.target.value } })} />
             </>
           )}
-          <div className="sm:col-span-2 rounded bg-blue-50 p-3 text-sm">
+          <div className="sm:col-span-2 rounded bg-orange-50 p-3 text-sm">
             <p>Semester fee is auto-assigned from batch configuration.</p>
             <p>Assigned Fee (Semester {batch.currentSemester}): <strong>{Number(currentSemFee?.effectiveFee ?? batch.defaultSemesterFee ?? 0).toLocaleString()} PKR</strong></p>
           </div>

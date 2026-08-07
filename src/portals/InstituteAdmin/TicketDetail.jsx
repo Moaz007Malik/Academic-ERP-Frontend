@@ -84,9 +84,9 @@ export default function TicketDetail() {
       )}
 
       {canEscalate && (
-        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <p className="mb-2 text-sm text-amber-900">Technical / platform issue? Forward to Super Admin. Otherwise resolve it here.</p>
-          <textarea className="mb-2 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm transition focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400" rows={2} placeholder="Note for Super Admin (optional)"
+        <div className="mb-6 rounded-2xl border border-orange-200 bg-orange-50 p-4">
+          <p className="mb-2 text-sm text-orange-900">Technical / platform issue? Forward to Super Admin. Otherwise resolve it here.</p>
+          <textarea className="mb-2 w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-1 focus:ring-orange-400" rows={2} placeholder="Note for Super Admin (optional)"
             value={escalateNote} onChange={(e) => setEscalateNote(e.target.value)} />
           <Button variant="danger" onClick={escalateTicket} disabled={submitting}>Forward to Super Admin</Button>
         </div>

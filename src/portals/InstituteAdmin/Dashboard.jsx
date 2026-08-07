@@ -33,7 +33,7 @@ export default function InstituteAdminDashboard() {
     <>
       <PageTitle title={`Welcome, ${user?.firstName || 'Admin'}`} />
       {user?.mustChangePass && (
-        <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+        <div className="mb-4 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-800">
           Please change your temporary password from profile settings.
         </div>
       )}

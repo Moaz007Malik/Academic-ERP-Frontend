@@ -89,7 +89,7 @@ export default function TicketsPage() {
               <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-400">
                 <span className="rounded bg-gray-100 px-1.5 py-0.5">{t.category}</span>
                 {t.createdBy?.role && <span>{roleLabel[t.createdBy.role] || t.createdBy.role}</span>}
-                {t.escalatedToSuperAdmin && <span className="font-medium text-amber-600">With Super Admin</span>}
+                {t.escalatedToSuperAdmin && <span className="font-medium text-orange-600">With Super Admin</span>}
                 <span className="ml-auto">{new Date(t.createdAt).toLocaleString()}</span>
               </p>
               <Link to={`/admin/tickets/${t.id}`} className="mt-2 inline-block text-sm font-medium text-primary-600 hover:underline">View Details →</Link>

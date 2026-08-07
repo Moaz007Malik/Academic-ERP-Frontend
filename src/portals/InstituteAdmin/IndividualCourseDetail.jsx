@@ -116,7 +116,7 @@ export default function IndividualCourseDetail() {
             </select>
           </div>
           <div className="col-span-2"><Input label="Description" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-          <p className="col-span-2 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
+          <p className="col-span-2 rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-700">
             {paymentType === 'MONTHLY'
               ? 'Enrolled students will receive admission fee (if any) plus monthly fee records based on course duration.'
               : 'Enrolled students will receive admission fee (if any) plus a single one-time fee — no monthly dues.'}
@@ -345,7 +345,7 @@ export default function IndividualCourseDetail() {
                 </div>
               </div>
               <Input label="Notes" value={enrollForm.newStudent.notes} onChange={(e) => setNewStudent('notes', e.target.value)} />
-              <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
+              <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-700">
                 Fees will be assigned automatically based on this course&apos;s {isMonthly ? 'monthly' : 'one-time'} payment type.
               </p>
             </div>

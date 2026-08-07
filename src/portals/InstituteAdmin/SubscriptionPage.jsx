@@ -64,8 +64,8 @@ export default function SubscriptionPage() {
                 <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
                   <span className="font-semibold text-green-700">{summary.activeCount}</span> active
                 </div>
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
-                  <span className="font-semibold text-amber-700">{summary.disabledCount}</span> disabled
+                <div className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm">
+                  <span className="font-semibold text-orange-700">{summary.disabledCount}</span> disabled
                 </div>
                 <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm">
                   <span className="font-semibold text-gray-700">{summary.totalCount}</span> total available
@@ -84,7 +84,7 @@ export default function SubscriptionPage() {
         <div className={`mb-6 rounded-xl border p-4 ${
           ['OVERDUE_BLOCKED', 'OVERDUE_GRACE', 'DUE_TODAY'].includes(sub.warning)
             ? 'border-red-300 bg-red-50 text-red-800'
-            : 'border-amber-300 bg-amber-50 text-amber-900'
+            : 'border-orange-300 bg-orange-50 text-orange-900'
         }`}>
           <p className="font-semibold">{sub.warningMessage}</p>
           {sub.pendingInvoice?.dueDate && (
@@ -94,7 +94,7 @@ export default function SubscriptionPage() {
       )}
 
       {sub?.warning === 'PENDING' && sub.dueAmount > 0 && (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+        <div className="mb-6 rounded-xl border border-orange-200 bg-orange-50 p-4 text-orange-900">
           <p className="font-semibold">{sub.warningMessage}</p>
         </div>
       )}

@@ -6,7 +6,7 @@ import { StatGrid, StatCard, SectionCard, EmptyState } from '../../components/la
 
 // Mirrors the status semantics already used for institute Badges (ACTIVE=success,
 // SUSPENDED=warning, BLOCKED/EXPIRED=danger) — not a categorical identity palette.
-const STATUS_COLOR = { Active: '#16a34a', Suspended: '#d97706', Blocked: '#dc2626', Expired: '#dc2626' };
+const STATUS_COLOR = { Active: '#16a34a', Suspended: '#ea580c', Blocked: '#dc2626', Expired: '#dc2626' };
 
 export default function SuperAdminDashboard() {
   const [stats, setStats] = useState(null);

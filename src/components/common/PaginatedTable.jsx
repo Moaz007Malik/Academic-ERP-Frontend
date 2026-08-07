@@ -14,7 +14,7 @@ export default function PaginatedTable({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white px-6 py-16 text-center text-sm text-gray-500">
+      <div className="rounded-2xl border border-orange-100 bg-white px-6 py-16 text-center text-sm text-gray-500 shadow-soft">
         Loading...
       </div>
     );
@@ -22,7 +22,7 @@ export default function PaginatedTable({
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
+      <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 px-6 py-12 text-center">
         <p className="font-medium text-gray-700">{emptyTitle}</p>
         {emptyMessage && <p className="mt-1 text-sm text-gray-500">{emptyMessage}</p>}
       </div>
@@ -30,23 +30,23 @@ export default function PaginatedTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-soft">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+        <table className="min-w-full divide-y divide-orange-100">
+          <thead className="bg-orange-50/60">
             <tr>
               {columns.map((col) => (
-                <th key={col.key} className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                <th key={col.key} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-orange-700">
                   {col.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-orange-50">
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : 'hover:bg-gray-50'}
+                className={onRowClick ? 'cursor-pointer transition-colors hover:bg-orange-50/60' : 'transition-colors hover:bg-orange-50/60'}
                 onClick={() => onRowClick?.(row)}
               >
                 {columns.map((col) => (
@@ -60,7 +60,7 @@ export default function PaginatedTable({
         </table>
       </div>
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
+        <div className="flex items-center justify-between border-t border-orange-100 bg-orange-50/30 px-4 py-3 text-sm">
           <span className="text-gray-500">{total} total · Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             <Button variant="secondary" className="px-3 py-1 text-xs" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>Previous</Button>

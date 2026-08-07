@@ -11,8 +11,8 @@ const STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'LEAVE'];
 const STATUS_BTN = {
   PRESENT: 'border-green-300 bg-green-50 text-green-800 ring-1 ring-green-200',
   ABSENT: 'border-red-300 bg-red-50 text-red-800 ring-1 ring-red-200',
-  LATE: 'border-amber-300 bg-amber-50 text-amber-800 ring-1 ring-amber-200',
-  LEAVE: 'border-blue-300 bg-blue-50 text-blue-800 ring-1 ring-blue-200',
+  LATE: 'border-orange-300 bg-orange-50 text-orange-800 ring-1 ring-orange-200',
+  LEAVE: 'border-orange-300 bg-orange-50 text-orange-800 ring-1 ring-orange-200',
 };
 
 function summarize(students, records) {

@@ -41,7 +41,7 @@ export default function StudentFees() {
       <div className="mb-4 flex gap-2 border-b">
         {['pending', 'history', 'all', 'requests'].map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm capitalize ${tab === t ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}>
+            className={`px-4 py-2 text-sm capitalize ${tab === t ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'}`}>
             {t === 'history' ? 'Fee History' : t}
           </button>
         ))}

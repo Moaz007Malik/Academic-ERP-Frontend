@@ -35,7 +35,7 @@ export default function ModulePicker({ value = [], onChange, disabled = false })
           onChange={(e) => setFilter(e.target.value)}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
-        <button type="button" onClick={selectAll} className="text-sm text-blue-600 hover:underline" disabled={disabled}>
+        <button type="button" onClick={selectAll} className="text-sm text-orange-600 hover:underline" disabled={disabled}>
           Enable all
         </button>
         <button type="button" onClick={clearAll} className="text-sm text-gray-500 hover:underline" disabled={disabled}>
@@ -57,7 +57,7 @@ export default function ModulePicker({ value = [], onChange, disabled = false })
                 <label
                   key={m.key}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
-                    value.includes(m.key) ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'
+                    value.includes(m.key) ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:bg-gray-50'
                   } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   <input

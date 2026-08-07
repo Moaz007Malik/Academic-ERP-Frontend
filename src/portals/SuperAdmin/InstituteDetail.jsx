@@ -120,9 +120,9 @@ export default function InstituteDetail() {
           <p className="text-2xl font-bold text-green-700">{summary.activeCount}</p>
           <p className="text-sm text-green-800">Active Modules</p>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <p className="text-2xl font-bold text-amber-700">{summary.disabledCount}</p>
-          <p className="text-sm text-amber-800">Disabled Modules</p>
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+          <p className="text-2xl font-bold text-orange-700">{summary.disabledCount}</p>
+          <p className="text-sm text-orange-800">Disabled Modules</p>
         </div>
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
           <p className="text-2xl font-bold text-gray-700">{summary.totalCount}</p>
@@ -173,7 +173,7 @@ export default function InstituteDetail() {
             </div>
           </dl>
         ) : (
-          <p className="text-sm text-amber-700">No institute admin account found for this institute.</p>
+          <p className="text-sm text-orange-700">No institute admin account found for this institute.</p>
         )}
       </div>
 

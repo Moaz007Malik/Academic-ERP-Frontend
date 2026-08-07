@@ -6,7 +6,7 @@ import { SectionCard, EmptyState } from '../../components/layout/DetailPageLayou
 
 // Single-hue magnitude encoding (matches the FeesDashboard/SuperAdmin-Dashboard chart language) —
 // every chart on this page has exactly one series, so color carries no identity distinction.
-const HUE = '#2a78d6';
+const HUE = '#ea580c';
 
 function MagnitudeBarChart({ data, dataKeyLabel, valueFormatter }) {
   return (

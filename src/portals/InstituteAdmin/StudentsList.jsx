@@ -281,17 +281,17 @@ export default function StudentsList() {
           </section>
 
           {!editId && feePreview && (
-            <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm">
-              <p className="mb-3 font-semibold text-blue-900">Fees from class: {feePreview.className || '—'}</p>
+            <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4 text-sm">
+              <p className="mb-3 font-semibold text-orange-900">Fees from class: {feePreview.className || '—'}</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <p className="text-blue-900">Registration Fee: <strong>{Number(feePreview.registrationFee).toLocaleString()} PKR</strong> <span className="text-xs text-blue-500">(original)</span></p>
-                <p className="text-blue-900">Monthly Fee: <strong>{Number(feePreview.monthlyFee).toLocaleString()} PKR</strong> <span className="text-xs text-blue-500">(original)</span></p>
+                <p className="text-orange-900">Registration Fee: <strong>{Number(feePreview.registrationFee).toLocaleString()} PKR</strong> <span className="text-xs text-orange-500">(original)</span></p>
+                <p className="text-orange-900">Monthly Fee: <strong>{Number(feePreview.monthlyFee).toLocaleString()} PKR</strong> <span className="text-xs text-orange-500">(original)</span></p>
                 <Input label="Registration Discount" type="number" value={form.registrationDiscount ?? 0}
                   onChange={(e) => set('registrationDiscount', e.target.value)} />
                 <Input label="Monthly Discount" type="number" value={form.monthlyDiscount ?? 0}
                   onChange={(e) => set('monthlyDiscount', e.target.value)} />
               </div>
-              <div className="mt-3 flex flex-wrap gap-4 rounded-lg bg-white/70 px-3 py-2 text-xs font-medium text-blue-800">
+              <div className="mt-3 flex flex-wrap gap-4 rounded-lg bg-white/70 px-3 py-2 text-xs font-medium text-orange-800">
                 <span>Final Registration: {Math.max(0, Number(feePreview.registrationFee) - Number(form.registrationDiscount || 0)).toLocaleString()} PKR</span>
                 <span>Final Monthly: {Math.max(0, Number(feePreview.monthlyFee) - Number(form.monthlyDiscount || 0)).toLocaleString()} PKR</span>
               </div>

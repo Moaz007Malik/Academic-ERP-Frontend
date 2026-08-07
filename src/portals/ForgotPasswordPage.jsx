@@ -44,8 +44,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 via-white to-orange-50 px-4">
+      <div className="w-full max-w-sm rounded-2xl border border-orange-100 bg-white p-8 shadow-soft">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-gray-900">Reset password</h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={resetPassword} className="space-y-4">
             {devOtp && (
-              <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+              <div className="rounded-lg bg-orange-50 p-3 text-xs text-orange-800">
                 Dev mode — OTP: <span className="font-mono font-bold">{devOtp}</span>
               </div>
             )}

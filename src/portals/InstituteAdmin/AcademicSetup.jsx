@@ -304,7 +304,7 @@ export default function AcademicSetup() {
               <Input label="Registration Fee (PKR)" type="number" value={form.registrationFee ?? 0} onChange={(e) => set('registrationFee', e.target.value)} />
               <Input label="Monthly Fee (PKR)" type="number" value={form.monthlyFee ?? 0} onChange={(e) => set('monthlyFee', e.target.value)} />
             </div>
-            <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">These fees apply to all batches under this class. Students inherit them automatically on admission.</p>
+            <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-700">These fees apply to all batches under this class. Students inherit them automatically on admission.</p>
             <Button disabled={submitting} onClick={() => submit('class')} className="w-full sm:w-auto">{submitting ? 'Saving...' : editId ? 'Update' : 'Save'}</Button>
           </div>
         )}
@@ -317,7 +317,7 @@ export default function AcademicSetup() {
             </Select>
             <Input label="Subject Name *" value={form.name || ''} onChange={(e) => set('name', e.target.value)} />
             <Input label="Code *" value={form.code || ''} onChange={(e) => set('code', e.target.value)} />
-            <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">All batches of this class automatically use these subjects.</p>
+            <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-700">All batches of this class automatically use these subjects.</p>
             <Button disabled={submitting} onClick={() => submit('subject')} className="w-full sm:w-auto">{submitting ? 'Saving...' : editId ? 'Update' : 'Save'}</Button>
           </div>
         )}
@@ -341,7 +341,7 @@ export default function AcademicSetup() {
               ))}
             </Select>
             {selectedClass && (
-              <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-800">
+              <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-3 text-xs text-orange-800">
                 <p className="font-semibold">Inherited from {selectedClass.name}</p>
                 <p className="mt-1">Fees: Reg {Number(selectedClass.registrationFee).toLocaleString()} · Monthly {Number(selectedClass.monthlyFee).toLocaleString()} PKR</p>
                 <p>Subjects: {selectedClass.subjects?.map((s) => s.name).join(', ') || 'None yet'}</p>

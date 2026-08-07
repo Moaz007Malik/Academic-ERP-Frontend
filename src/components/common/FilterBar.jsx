@@ -14,7 +14,7 @@ export default function FilterBar({
   const set = (key, val) => onChange?.({ ...values, [key]: val });
 
   return (
-    <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="mb-4 rounded-2xl border border-orange-100 bg-white p-4 shadow-soft">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         {showSearch && (
           <Input

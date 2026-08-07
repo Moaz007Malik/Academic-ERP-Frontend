@@ -32,8 +32,8 @@ export default function AccessDeniedPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 via-white to-orange-50 p-4">
+      <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center shadow-soft">
         <div className="mb-4 text-4xl">🔒</div>
         <h1 className="text-xl font-bold text-gray-900">{msg.title}</h1>
         <p className="mt-3 text-sm text-gray-600">{msg.body}</p>

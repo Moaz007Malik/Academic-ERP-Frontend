@@ -50,7 +50,7 @@ export default function TeacherTickets() {
         {tickets.map((t) => (
           <div key={t.id} className="rounded-xl border bg-white p-4">
             <div className="flex justify-between"><h3 className="font-medium">{t.subject}</h3><Badge>{t.status}</Badge></div>
-            <Link to={`/teacher/tickets/${t.id}`} className="mt-2 inline-block text-sm text-blue-600">View Details →</Link>
+            <Link to={`/teacher/tickets/${t.id}`} className="mt-2 inline-block text-sm text-orange-600">View Details →</Link>
           </div>
         ))}
       </div>

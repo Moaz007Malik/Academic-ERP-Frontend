@@ -165,10 +165,10 @@ export default function DegreeStudentDetail() {
         <SectionCard title="Attendance by Semester">
           <div className="mb-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => setSemesterFilter('')}
-              className={`rounded-lg px-3 py-1 text-sm ${!semesterFilter ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>All</button>
+              className={`rounded-lg px-3 py-1 text-sm ${!semesterFilter ? 'bg-orange-600 text-white' : 'bg-gray-100'}`}>All</button>
             {semesters.map((sem) => (
               <button key={sem.id} type="button" onClick={() => setSemesterFilter(String(sem.number))}
-                className={`rounded-lg px-3 py-1 text-sm ${semesterFilter === String(sem.number) ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>
+                className={`rounded-lg px-3 py-1 text-sm ${semesterFilter === String(sem.number) ? 'bg-orange-600 text-white' : 'bg-gray-100'}`}>
                 {sem.name}
               </button>
             ))}
@@ -200,10 +200,10 @@ export default function DegreeStudentDetail() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setSemesterFilter('')}
-              className={`rounded-lg px-3 py-1 text-sm ${!semesterFilter ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>All Semesters</button>
+              className={`rounded-lg px-3 py-1 text-sm ${!semesterFilter ? 'bg-orange-600 text-white' : 'bg-gray-100'}`}>All Semesters</button>
             {semesters.map((sem) => (
               <button key={sem.id} type="button" onClick={() => setSemesterFilter(String(sem.number))}
-                className={`rounded-lg px-3 py-1 text-sm ${semesterFilter === String(sem.number) ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>
+                className={`rounded-lg px-3 py-1 text-sm ${semesterFilter === String(sem.number) ? 'bg-orange-600 text-white' : 'bg-gray-100'}`}>
                 {sem.name}
               </button>
             ))}

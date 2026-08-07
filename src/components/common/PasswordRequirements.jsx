@@ -20,7 +20,7 @@ export default function PasswordRequirements({ password, className = '' }) {
   const items = getPasswordRequirementItems();
 
   return (
-    <div className={`rounded-lg border border-gray-200 bg-gray-50 p-3 ${className}`}>
+    <div className={`rounded-xl border border-orange-100 bg-orange-50/50 p-3 ${className}`}>
       <p className="mb-2 text-xs font-medium text-gray-700">Password must include:</p>
       <ul className="space-y-1.5">
         {items.map((item) => {

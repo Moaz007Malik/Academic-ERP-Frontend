@@ -27,7 +27,7 @@ export default function DetailPageLayout({
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
       {tabs.length > 0 && (
-        <div className="mb-6 flex gap-1 overflow-x-auto border-b border-gray-200">
+        <div className="mb-6 flex gap-1 overflow-x-auto border-b border-orange-100">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -35,8 +35,8 @@ export default function DetailPageLayout({
               onClick={() => onTabChange?.(tab.id)}
               className={`shrink-0 border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'border-primary-600 text-primary-700'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
+                  ? 'border-orange-600 text-orange-700'
+                  : 'border-transparent text-gray-500 hover:text-orange-700'
               }`}
             >
               {tab.label}
@@ -56,14 +56,14 @@ export function StatGrid({ children, cols = 4 }) {
 
 export function StatCard({ label, value, suffix = '', variant = 'default' }) {
   const styles = {
-    default: 'border-gray-200 bg-white',
+    default: 'border-orange-100 bg-white',
     success: 'border-green-200 bg-green-50',
-    warning: 'border-amber-200 bg-amber-50',
+    warning: 'border-orange-200 bg-orange-50',
     danger: 'border-red-200 bg-red-50',
-    info: 'border-blue-200 bg-blue-50',
+    info: 'border-gray-200 bg-gray-50',
   };
   return (
-    <div className={`rounded-xl border p-4 shadow-sm ${styles[variant] || styles.default}`}>
+    <div className={`rounded-2xl border p-4 shadow-soft ${styles[variant] || styles.default}`}>
       <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-gray-900">{value ?? '—'}{suffix}</p>
     </div>
@@ -85,7 +85,7 @@ export function InfoGrid({ items = [] }) {
 
 export function SectionCard({ title, children, action }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-soft">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-base font-semibold text-gray-900">{title}</h3>
         {action}
@@ -97,7 +97,7 @@ export function SectionCard({ title, children, action }) {
 
 export function EmptyState({ title = 'No data', message, action }) {
   return (
-    <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
+    <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 px-6 py-12 text-center">
       <p className="text-base font-medium text-gray-700">{title}</p>
       {message && <p className="mt-1 text-sm text-gray-500">{message}</p>}
       {action && <div className="mt-4">{action}</div>}
