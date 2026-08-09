@@ -3,6 +3,7 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import { StatGrid, StatCard, SectionCard, EmptyState } from '../../components/layout/DetailPageLayout';
+import TodaySchedule from '../../components/common/TodaySchedule';
 
 export default function TeacherDashboard() {
   const [data, setData] = useState(null);
@@ -13,7 +14,7 @@ export default function TeacherDashboard() {
 
   if (!data) return <p className="text-gray-500">Loading...</p>;
 
-  const { teacher, stats, assignments, individualCourses, degreeCourses, upcomingExams } = data;
+  const { teacher, stats, assignments, individualCourses, degreeCourses, upcomingExams, todaySchedule } = data;
 
   return (
     <>
@@ -29,6 +30,10 @@ export default function TeacherDashboard() {
       </StatGrid>
 
       <div className="mt-5 space-y-5">
+        <SectionCard title="Today's Schedule">
+          <TodaySchedule slots={todaySchedule} />
+        </SectionCard>
+
         <SectionCard title="My Academic Assignments">
           {assignments?.length ? (
             <div className="space-y-2">

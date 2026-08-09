@@ -5,6 +5,8 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import TodaySchedule from '../../components/common/TodaySchedule';
+import { SectionCard } from '../../components/layout/DetailPageLayout';
 
 function KpiCard({ label, value, suffix = '' }) {
   return (
@@ -61,6 +63,11 @@ export default function InstituteAdminDashboard() {
           <KpiCard label="Upcoming Exams (7d)" value={stats?.upcomingExams} />
           <KpiCard label="Open Tickets" value={stats?.openTickets} />
         </div>
+        <div className="mb-6">
+          <SectionCard title="Today's Schedule">
+            <TodaySchedule slots={stats?.todaySchedule} />
+          </SectionCard>
+        </div>
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
           <h3 className="mb-3 text-sm font-semibold text-gray-700">Quick Actions</h3>
           <div className="flex flex-wrap gap-2">
@@ -70,6 +77,7 @@ export default function InstituteAdminDashboard() {
             <Link to="/admin/attendance"><Button variant="secondary" className="text-sm">Attendance</Button></Link>
             <Link to="/admin/fees"><Button variant="secondary" className="text-sm">Fees</Button></Link>
             <Link to="/admin/exams"><Button variant="secondary" className="text-sm">Exams</Button></Link>
+            <Link to="/admin/timetable"><Button variant="secondary" className="text-sm">Timetable</Button></Link>
             <Link to="/admin/subscription"><Button variant="secondary" className="text-sm">Subscription</Button></Link>
           </div>
         </div>

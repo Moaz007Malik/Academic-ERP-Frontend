@@ -5,6 +5,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
 import PaginatedTable from '../../components/common/PaginatedTable';
+import { viewPdf } from '../../utils/pdfDownload';
 
 function feeSource(f) {
   if (f.degreeStudent) return { label: `Degree — ${f.degreeStudent.batch?.degree?.name || ''}`, variant: 'success' };
@@ -90,8 +91,12 @@ export default function StudentFees() {
           <div className="space-y-2">
             {requests.map((r) => (
               <div key={r.id} className="rounded-lg border bg-white p-3 text-sm">
-                <div className="flex justify-between"><span>{r.requestType}</span><Badge>{r.status}</Badge></div>
+                <div className="flex justify-between"><span>{r.requestType}</span><Badge variant={r.status === 'PENDING' ? 'warning' : r.status === 'APPROVED' || r.status === 'PARTIAL_APPROVED' ? 'success' : r.status === 'REJECTED' ? 'danger' : 'default'}>{r.status}</Badge></div>
                 <p className="text-gray-600">{r.reason}</p>
+                {r.status !== 'PENDING' && r.approvedAmount != null && (
+                  <p className="mt-1 text-xs text-gray-500">Approved amount: Rs. {Number(r.approvedAmount).toLocaleString()}</p>
+                )}
+                {r.adminNotes && <p className="mt-1 text-xs italic text-gray-500">Note: {r.adminNotes}</p>}
               </div>
             ))}
           </div>
@@ -112,6 +117,11 @@ export default function StudentFees() {
             { key: 'dueDate', label: 'Due Date', render: (f) => f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—' },
             { key: 'status', label: 'Status', render: (f) => <Badge variant={f.status === 'PAID' ? 'success' : 'warning'}>{f.status}</Badge> },
             { key: 'source', label: 'Source', render: (f) => <Badge variant={feeSource(f).variant}>{feeSource(f).label}</Badge> },
+            {
+              key: 'receipt', label: '', render: (f) => f.status === 'PAID' ? (
+                <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => viewPdf(`${api.defaults.baseURL}/student/fees/${f.id}/receipt.pdf`)}>Receipt</Button>
+              ) : null,
+            },
           ]}
           rows={list || []}
         />

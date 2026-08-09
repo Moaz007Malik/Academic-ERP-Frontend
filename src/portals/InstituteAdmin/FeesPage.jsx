@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Button from '../../components/common/Button';
@@ -11,13 +10,20 @@ import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/la
 import { RowActions, confirmDelete } from '../../components/common/RowActions';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 import FeesDashboard from './FeesDashboard';
-import { printFeeReceipt } from '../../utils/printReceipt';
+import { viewPdf } from '../../utils/pdfDownload';
+
+const PAYMENT_METHODS = [
+  { value: 'CASH', label: 'Cash' },
+  { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
+  { value: 'CARD', label: 'Card' },
+  { value: 'ONLINE', label: 'Online' },
+  { value: 'CHEQUE', label: 'Cheque' },
+];
 
 const MODULE_LABELS = { ACADEMIC: 'Academic', DEGREE: 'Degree', INDIVIDUAL_COURSE: 'Individual Course' };
 const MODULE_ICONS = { ACADEMIC: '🎓', DEGREE: '📘', INDIVIDUAL_COURSE: '📗' };
 
 export default function FeesPage() {
-  const instituteName = useSelector((s) => s.auth.user?.instituteName);
   const [modules, setModules] = useState([]);
   const [module, setModule] = useState(null);
   const [step, setStep] = useState(0);
@@ -32,6 +38,10 @@ export default function FeesPage() {
   const [structForm, setStructForm] = useState({ frequency: 'MONTHLY' });
   const [error, setError] = useState('');
   const { submitting, run } = useAsyncSubmit();
+  const [concessionRequest, setConcessionRequest] = useState(null);
+  const [concessionForm, setConcessionForm] = useState({ type: 'FULL', value: '' });
+  const [collectFeeId, setCollectFeeId] = useState(null);
+  const [collectForm, setCollectForm] = useState({ paymentMethod: 'CASH', transactionId: '' });
 
   const loadAdmin = () => {
     Promise.all([
@@ -154,18 +164,49 @@ export default function FeesPage() {
     selection.enrollment && { label: selection.enrollment.label },
   ].filter(Boolean);
 
-  const collect = async (id) => {
-    await api.post(`/admin/fees/${id}/collect`);
-    if (module === 'ACADEMIC' && selection.student) drill('student', selection.student.value, selection.student.label);
-    else if (module === 'DEGREE' && selection.student) drill('student', selection.student.value, selection.student.label);
-    else if (module === 'INDIVIDUAL_COURSE' && selection.enrollment) drill('enrollment', selection.enrollment.value, selection.enrollment.label);
+  const openCollect = (id) => {
+    setCollectFeeId(id);
+    setCollectForm({ paymentMethod: 'CASH', transactionId: '' });
   };
 
-  const reviewRequest = async (reqId, action) => {
+  const confirmCollect = async () => {
+    const id = collectFeeId;
+    await run(async () => {
+      await api.post(`/admin/fees/${id}/collect`, collectForm);
+      setCollectFeeId(null);
+      if (module === 'ACADEMIC' && selection.student) drill('student', selection.student.value, selection.student.label);
+      else if (module === 'DEGREE' && selection.student) drill('student', selection.student.value, selection.student.label);
+      else if (module === 'INDIVIDUAL_COURSE' && selection.enrollment) drill('enrollment', selection.enrollment.value, selection.enrollment.label);
+    });
+  };
+
+  const reviewRequest = async (reqId, action, approvedAmount) => {
     const installmentCount = action === 'INSTALLMENT' ? Number(prompt('Number of installments?', '3')) : undefined;
     const extensionDays = action === 'EXTEND_DUE' ? Number(prompt('Extend by how many days?', '7')) : undefined;
-    await api.post(`/admin/fees/requests/${reqId}/review`, { action, installmentCount, extensionDays });
+    await api.post(`/admin/fees/requests/${reqId}/review`, { action, installmentCount, extensionDays, approvedAmount });
     loadAdmin();
+  };
+
+  const openConcessionReview = (request) => {
+    setConcessionRequest(request);
+    setConcessionForm({ type: 'FULL', value: '' });
+  };
+
+  const originalFeeAmount = Number(concessionRequest?.fee?.amount || 0);
+  const computedApprovedAmount = (() => {
+    if (!concessionRequest) return 0;
+    const { type, value } = concessionForm;
+    const v = Number(value) || 0;
+    if (type === 'FULL') return 0;
+    if (type === 'PERCENT') return Math.max(0, Math.round(originalFeeAmount * (1 - v / 100)));
+    if (type === 'FIXED') return Math.max(0, originalFeeAmount - v);
+    if (type === 'CUSTOM') return Math.max(0, v);
+    return originalFeeAmount;
+  })();
+
+  const submitConcessionReview = async () => {
+    await reviewRequest(concessionRequest.id, 'APPROVE', computedApprovedAmount);
+    setConcessionRequest(null);
   };
 
   const saveStructure = async (e) => {
@@ -259,11 +300,20 @@ export default function FeesPage() {
                 <Badge variant={r.status === 'PENDING' ? 'warning' : r.status === 'APPROVED' ? 'success' : 'default'}>{r.status}</Badge>
               </div>
               <p className="mt-1 text-sm text-gray-600">{r.reason}</p>
+              {r.status !== 'PENDING' && r.approvedAmount != null && (
+                <p className="mt-1 text-xs text-gray-500">Approved amount: {Number(r.approvedAmount).toLocaleString()} PKR</p>
+              )}
               {r.status === 'PENDING' && (
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
-                  <Button variant="secondary" className="text-xs" onClick={() => reviewRequest(r.id, 'INSTALLMENT')}>Installments</Button>
-                  <Button variant="secondary" className="text-xs" onClick={() => reviewRequest(r.id, 'EXTEND_DUE')}>Extend Due</Button>
-                  <Button className="text-xs" onClick={() => reviewRequest(r.id, 'APPROVE')}>Approve</Button>
+                  {['CONCESSION', 'PARTIAL_PAYMENT'].includes(r.requestType) ? (
+                    <Button className="text-xs" onClick={() => openConcessionReview(r)}>Review {r.requestType === 'CONCESSION' ? 'Concession' : 'Partial Payment'}</Button>
+                  ) : (
+                    <>
+                      {r.requestType === 'INSTALLMENT' && <Button variant="secondary" className="text-xs" onClick={() => reviewRequest(r.id, 'INSTALLMENT')}>Installments</Button>}
+                      {r.requestType === 'DUE_DATE_EXTENSION' && <Button variant="secondary" className="text-xs" onClick={() => reviewRequest(r.id, 'EXTEND_DUE')}>Extend Due</Button>}
+                      <Button className="text-xs" onClick={() => reviewRequest(r.id, 'APPROVE')}>Approve</Button>
+                    </>
+                  )}
                   <Button variant="danger" className="text-xs" onClick={() => reviewRequest(r.id, 'REJECT')}>Reject</Button>
                 </div>
               )}
@@ -322,7 +372,7 @@ export default function FeesPage() {
               {hubLoading && !feeDetail ? (
                 <p className="text-sm text-gray-500">Loading...</p>
               ) : feeDetail ? (
-                <FeeDetailPanel module={module} data={feeDetail} onCollect={collect} submitting={submitting} instituteName={instituteName} />
+                <FeeDetailPanel module={module} data={feeDetail} onCollect={openCollect} submitting={submitting} />
               ) : (
                 <SectionCard title={step === 1 ? `Select ${MODULE_LABELS[module]}` : 'Select next level'}>
                   <div className="space-y-2">{renderList()}</div>
@@ -348,6 +398,64 @@ export default function FeesPage() {
           <Button type="submit" disabled={submitting} className="w-full sm:w-auto">Save</Button>
         </form>
       </Modal>
+
+      <Modal open={!!collectFeeId} onClose={() => setCollectFeeId(null)} title="Collect Payment">
+        <div className="space-y-4">
+          <Select label="Payment Method" value={collectForm.paymentMethod} onChange={(e) => setCollectForm({ ...collectForm, paymentMethod: e.target.value })}>
+            {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          </Select>
+          <Input label="Transaction ID (optional)" value={collectForm.transactionId} onChange={(e) => setCollectForm({ ...collectForm, transactionId: e.target.value })} placeholder="e.g. bank reference number" />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setCollectFeeId(null)}>Cancel</Button>
+            <Button disabled={submitting} onClick={confirmCollect}>{submitting ? 'Collecting...' : 'Confirm Collection'}</Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={!!concessionRequest} onClose={() => setConcessionRequest(null)} title="Review Request">
+        {concessionRequest && (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              {concessionRequest.student?.firstName} {concessionRequest.student?.lastName} — {concessionRequest.reason}
+            </p>
+            {!concessionRequest.fee ? (
+              <p className="rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-700">
+                This request isn&apos;t linked to a specific fee, so no automatic discount can be applied — approving will only mark it reviewed.
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-gray-500">Original amount: <strong className="text-gray-900">{originalFeeAmount.toLocaleString()} PKR</strong></p>
+                <Select
+                  label="Concession Type"
+                  value={concessionForm.type}
+                  onChange={(e) => setConcessionForm({ ...concessionForm, type: e.target.value, value: '' })}
+                >
+                  <option value="FULL">Full Fee Waiver (100%)</option>
+                  <option value="PERCENT">Percentage Reduction</option>
+                  <option value="FIXED">Fixed Amount Reduction</option>
+                  <option value="CUSTOM">Custom Final Amount</option>
+                </Select>
+                {concessionForm.type === 'PERCENT' && (
+                  <Input label="Percentage off (%)" type="number" min="0" max="100" value={concessionForm.value} onChange={(e) => setConcessionForm({ ...concessionForm, value: e.target.value })} />
+                )}
+                {concessionForm.type === 'FIXED' && (
+                  <Input label="Amount off (PKR)" type="number" min="0" value={concessionForm.value} onChange={(e) => setConcessionForm({ ...concessionForm, value: e.target.value })} />
+                )}
+                {concessionForm.type === 'CUSTOM' && (
+                  <Input label="Final amount to charge (PKR)" type="number" min="0" value={concessionForm.value} onChange={(e) => setConcessionForm({ ...concessionForm, value: e.target.value })} />
+                )}
+                <div className="rounded-lg bg-primary-50/60 px-3 py-2 text-sm text-primary-900">
+                  Student will owe: <strong>{computedApprovedAmount.toLocaleString()} PKR</strong>
+                </div>
+              </>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setConcessionRequest(null)}>Cancel</Button>
+              <Button onClick={submitConcessionReview}>Approve</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </>
   );
 }
@@ -372,7 +480,7 @@ function ListRow({ title, subtitle, onClick, due }) {
   );
 }
 
-function FeeDetailPanel({ module, data, onCollect, submitting, instituteName }) {
+function FeeDetailPanel({ module, data, onCollect, submitting }) {
   if (!data) return <p className="text-gray-500">Loading fee details...</p>;
 
   const summary = data.summary || data.feeSummary;
@@ -446,7 +554,7 @@ function FeeDetailPanel({ module, data, onCollect, submitting, instituteName }) 
                           <td className="px-3 py-2">
                             {inst.status === 'PENDING' && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(inst.id)}>Collect</Button>}
                             {inst.status === 'PAID' && (
-                              <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => printFeeReceipt({ fee: { ...inst, feeStructure: plan.parentFee.feeStructure }, student, instituteName })}>Receipt</Button>
+                              <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => viewPdf(`${api.defaults.baseURL}/admin/fees/${inst.id}/receipt.pdf`)}>Receipt</Button>
                             )}
                           </td>
                         </tr>
@@ -489,7 +597,7 @@ function FeeDetailPanel({ module, data, onCollect, submitting, instituteName }) 
                     <td className="px-3 py-2.5"><Badge variant={f.status === 'PAID' ? 'success' : 'warning'}>{f.status}</Badge></td>
                     <td className="px-3 py-2.5">
                       {f.status === 'PENDING' && !f.parentFeeId && <Button className="px-2 py-1 text-xs" disabled={submitting} onClick={() => onCollect(f.id)}>Collect</Button>}
-                      {f.status === 'PAID' && <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => printFeeReceipt({ fee: f, student, instituteName })}>Receipt</Button>}
+                      {f.status === 'PAID' && <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => viewPdf(`${api.defaults.baseURL}/admin/fees/${f.id}/receipt.pdf`)}>Receipt</Button>}
                     </td>
                   </tr>
                 );

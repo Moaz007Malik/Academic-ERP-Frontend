@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/layout/Breadcrumbs';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
 import Input from '../../components/common/Input';
+import ImageUpload from '../../components/common/ImageUpload';
 import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
 import PaginatedTable from '../../components/common/PaginatedTable';
@@ -114,6 +115,8 @@ export default function StudentsList() {
       currentBatchId: s.currentBatchId || '',
       currentSectionId: s.currentSectionId || '',
       status: s.status || 'ACTIVE',
+      photo: s.photo || '',
+      photoCloudinaryId: s.photoCloudinaryId || '',
     });
     setFeePreview(null);
     setError('');
@@ -253,7 +256,16 @@ export default function StudentsList() {
               </Select>
               <Input label="CNIC / B-Form" value={form.cnic || ''} onChange={(e) => set('cnic', e.target.value)} />
               <Input label="Blood Group" value={form.bloodGroup || ''} onChange={(e) => set('bloodGroup', e.target.value)} />
-              <Input label="Photo URL" value={form.photo || ''} onChange={(e) => set('photo', e.target.value)} className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <ImageUpload
+                  label="Photo"
+                  value={{ url: form.photo || '', publicId: form.photoCloudinaryId || '' }}
+                  onChange={(val) => {
+                    set('photo', val?.url || '');
+                    set('photoCloudinaryId', val?.publicId || '');
+                  }}
+                />
+              </div>
             </div>
           </section>
 

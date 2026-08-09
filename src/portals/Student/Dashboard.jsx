@@ -3,6 +3,7 @@ import api from '../../services/api';
 import PageTitle from '../../components/layout/PageTitle';
 import Badge from '../../components/common/Badge';
 import { StatGrid, StatCard, SectionCard, EmptyState } from '../../components/layout/DetailPageLayout';
+import TodaySchedule from '../../components/common/TodaySchedule';
 
 export default function StudentDashboard() {
   const [data, setData] = useState(null);
@@ -13,7 +14,7 @@ export default function StudentDashboard() {
 
   if (!data) return <p className="text-gray-500">Loading...</p>;
 
-  const { student, stats, enrollments, recentResults, recentDegreeResults } = data;
+  const { student, stats, enrollments, recentResults, recentDegreeResults, todaySchedule } = data;
   const hasAnyEnrollment = enrollments.academic || enrollments.degree || enrollments.individualCourses?.length > 0;
 
   const subtitleParts = [];
@@ -30,6 +31,12 @@ export default function StudentDashboard() {
         <StatCard label="Pending Fees" value={stats.pendingFees} variant={stats.pendingFees > 0 ? 'warning' : 'success'} />
         <StatCard label="Recent Results" value={stats.recentResultsCount} />
       </StatGrid>
+
+      <div className="mt-5">
+        <SectionCard title="Today's Schedule">
+          <TodaySchedule slots={todaySchedule} />
+        </SectionCard>
+      </div>
 
       {!hasAnyEnrollment && (
         <div className="mt-5">

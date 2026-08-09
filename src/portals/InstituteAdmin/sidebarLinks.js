@@ -8,6 +8,7 @@ export const ADMIN_SIDEBAR_LINKS = [
   { to: '/admin/teachers', label: 'Teachers', module: MODULE_KEYS.TEACHER_MANAGEMENT },
   { to: '/admin/individual-courses', label: 'Individual Courses', module: MODULE_KEYS.INDIVIDUAL_COURSES },
   { to: '/admin/degrees', label: 'Degree', module: MODULE_KEYS.DEGREE },
+  { to: '/admin/course-library', label: 'Course Library', module: MODULE_KEYS.DEGREE },
   { to: '/admin/credentials', label: 'Portal Logins', roles: ['INSTITUTE_ADMIN'] },
   { to: '/admin/exams', label: 'Exams', module: MODULE_KEYS.RESULTS_EXAMS },
   { to: '/admin/results', label: 'Results', module: MODULE_KEYS.RESULTS_EXAMS },

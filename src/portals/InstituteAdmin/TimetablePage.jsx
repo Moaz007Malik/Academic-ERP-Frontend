@@ -46,6 +46,10 @@ export default function TimetablePage() {
   const [error, setError] = useState('');
   const { submitting, run } = useAsyncSubmit();
 
+  const [subSlot, setSubSlot] = useState(null);
+  const [subForm, setSubForm] = useState({ date: '', substituteTeacherId: '', reason: '' });
+  const [subError, setSubError] = useState('');
+
   const allSubjects = structure.classes?.flatMap((c) =>
     (c.subjects || []).map((s) => ({ ...s, className: c.name }))
   ) || [];
@@ -140,6 +144,23 @@ export default function TimetablePage() {
     load();
   };
 
+  const openSubstitute = (slot) => {
+    setSubSlot(slot);
+    setSubForm({ date: '', substituteTeacherId: '', reason: '' });
+    setSubError('');
+  };
+
+  const submitSubstitute = async (e) => {
+    e.preventDefault();
+    setSubError('');
+    try {
+      await api.post(`/admin/timetable/${subSlot.id}/substitute`, subForm);
+      setSubSlot(null);
+    } catch (err) {
+      setSubError(err.response?.data?.message || 'Failed to assign substitute');
+    }
+  };
+
   const slotLabel = (s) => {
     if (s.track === 'DEGREE') return s.degreeCourse?.name;
     if (s.track === 'INDIVIDUAL_COURSE') return s.individualCourse?.name;
@@ -231,6 +252,13 @@ export default function TimetablePage() {
                         </div>
                         <button type="button" className="font-bold text-red-500 hover:text-red-700" onClick={() => handleDelete(s)}>×</button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => openSubstitute(s)}
+                        className="mt-2 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1 text-[11px] font-medium text-orange-700 transition-colors hover:bg-orange-100"
+                      >
+                        Assign Substitute
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -269,6 +297,39 @@ export default function TimetablePage() {
           />
           <Button type="submit" disabled={submitting} className="w-full sm:w-auto">{submitting ? 'Saving...' : 'Add Slot'}</Button>
         </form>
+      </Modal>
+
+      <Modal open={!!subSlot} onClose={() => setSubSlot(null)} title="Assign Substitute Teacher">
+        {subSlot && (
+          <form onSubmit={submitSubstitute} className="space-y-3">
+            <p className="text-sm text-gray-600">
+              {slotLabel(subSlot)} · {subSlot.startTime}–{subSlot.endTime} ({DAYS.find((d) => d.value === subSlot.dayOfWeek)?.label})
+            </p>
+            {subError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{subError}</p>}
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">Date</label>
+              <input
+                type="date"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                value={subForm.date}
+                onChange={(e) => setSubForm({ ...subForm, date: e.target.value })}
+                required
+              />
+            </div>
+            <Select label="Substitute Teacher" value={subForm.substituteTeacherId} onChange={(e) => setSubForm({ ...subForm, substituteTeacherId: e.target.value })} required>
+              <option value="">Select teacher</option>
+              {teachers.filter((t) => t.id !== subSlot.teacherId).map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
+            </Select>
+            <input
+              type="text"
+              placeholder="Reason (optional)"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              value={subForm.reason}
+              onChange={(e) => setSubForm({ ...subForm, reason: e.target.value })}
+            />
+            <Button type="submit" className="w-full sm:w-auto">Assign Substitute</Button>
+          </form>
+        )}
       </Modal>
     </>
   );

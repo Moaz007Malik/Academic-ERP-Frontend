@@ -34,6 +34,7 @@ import TeacherDetail from '../portals/InstituteAdmin/TeacherDetail';
 import IndividualCoursesList from '../portals/InstituteAdmin/IndividualCoursesList';
 import IndividualCourseDetail from '../portals/InstituteAdmin/IndividualCourseDetail';
 import DegreesList from '../portals/InstituteAdmin/DegreesList';
+import CourseLibrary from '../portals/InstituteAdmin/CourseLibrary';
 import DegreeDetail from '../portals/InstituteAdmin/DegreeDetail';
 import DegreeBatchDetail from '../portals/InstituteAdmin/DegreeBatchDetail';
 import DegreeStudentDetail from '../portals/InstituteAdmin/DegreeStudentDetail';
@@ -69,6 +70,7 @@ import StudentResults from '../portals/Student/Results';
 import StudentAttendance from '../portals/Student/Attendance';
 import StudentFees from '../portals/Student/Fees';
 import StudentTimetable from '../portals/Student/Timetable';
+import StudentMyCourses from '../portals/Student/MyCourses';
 import StudentDocuments from '../portals/Student/Documents';
 import StudentNotifications from '../portals/Student/Notifications';
 import StudentTickets from '../portals/Student/Tickets';
@@ -148,6 +150,7 @@ export default function AppRouter() {
         <Route path="teachers/:id" element={<Mod moduleKey={MODULE_KEYS.TEACHER_MANAGEMENT}><TeacherDetail /></Mod>} />
         <Route path="individual-courses" element={<Mod moduleKey={MODULE_KEYS.INDIVIDUAL_COURSES}><IndividualCoursesList /></Mod>} />
         <Route path="individual-courses/:id" element={<Mod moduleKey={MODULE_KEYS.INDIVIDUAL_COURSES}><IndividualCourseDetail /></Mod>} />
+        <Route path="course-library" element={<Mod moduleKey={MODULE_KEYS.DEGREE}><CourseLibrary /></Mod>} />
         <Route path="degrees" element={<Mod moduleKey={MODULE_KEYS.DEGREE}><DegreesList /></Mod>} />
         <Route path="degrees/batches/:batchId" element={<Mod moduleKey={MODULE_KEYS.DEGREE}><DegreeBatchDetail /></Mod>} />
         <Route path="degrees/students/:degreeStudentId" element={<Mod moduleKey={MODULE_KEYS.DEGREE}><DegreeStudentDetail /></Mod>} />
@@ -201,6 +204,7 @@ export default function AppRouter() {
       }>
         <Route index element={<StudentDashboard />} />
         <Route path="profile" element={<StudentProfile />} />
+        <Route path="courses" element={<StudentMyCourses />} />
         <Route path="results" element={<StudentResults />} />
         <Route path="attendance" element={<StudentAttendance />} />
         <Route path="fees" element={<StudentFees />} />

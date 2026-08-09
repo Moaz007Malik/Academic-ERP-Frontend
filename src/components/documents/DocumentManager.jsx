@@ -20,25 +20,29 @@ const CATEGORIES = [
 
 /**
  * @param {object} props
- * @param {'student'|'teacher'} props.personType
+ * @param {'student'|'teacher'} [props.personType] - unused when baseUrl is provided
  * @param {string} [props.personId] - required for admin API
  * @param {'admin'|'portal'} [props.mode]
+ * @param {string} [props.baseUrl] - overrides the person-based URL scheme entirely
+ *   (e.g. `/admin/course-library/{id}/documents`), for reusing this component on non-person entities
+ * @param {{value: string, label: string}[]} [props.categories] - overrides the default category list
  */
-export default function DocumentManager({ personType, personId, mode = 'admin' }) {
+export default function DocumentManager({ personType, personId, mode = 'admin', baseUrl, categories }) {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ category: 'OTHER', title: '' });
+  const categoryOptions = categories || CATEGORIES;
+  const [form, setForm] = useState({ category: categoryOptions[0]?.value || 'OTHER', title: '' });
   const [file, setFile] = useState(null);
   const [fileKey, setFileKey] = useState(0);
   const { submitting, run } = useAsyncSubmit();
 
-  const listUrl = mode === 'admin'
+  const listUrl = baseUrl || (mode === 'admin'
     ? `/admin/documents/${personType}s/${personId}`
-    : `/${personType}/documents`;
+    : `/${personType}/documents`);
 
   const load = () => {
-    if (mode === 'admin' && !personId) return;
+    if (!baseUrl && mode === 'admin' && !personId) return;
     setLoading(true);
     api.get(listUrl)
       .then((res) => setDocuments(res.data.data || []))
@@ -46,7 +50,7 @@ export default function DocumentManager({ personType, personId, mode = 'admin' }
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, [personId, personType, mode]);
+  useEffect(() => { load(); }, [personId, personType, mode, baseUrl]);
 
   const upload = async (e) => {
     e.preventDefault();
@@ -62,14 +66,12 @@ export default function DocumentManager({ personType, personId, mode = 'admin' }
         data.append('category', form.category);
         if (form.title) data.append('title', form.title);
 
-        const postUrl = mode === 'admin'
-          ? `/admin/documents/${personType}s/${personId}`
-          : `/${personType}/documents`;
+        const postUrl = listUrl;
 
         await api.post(postUrl, data, { headers: { 'Content-Type': 'multipart/form-data' } });
         setFile(null);
         setFileKey((k) => k + 1);
-        setForm({ category: 'OTHER', title: '' });
+        setForm({ category: categoryOptions[0]?.value || 'OTHER', title: '' });
         load();
       } catch (err) {
         setError(err.response?.data?.message || 'Upload failed');
@@ -81,9 +83,11 @@ export default function DocumentManager({ personType, personId, mode = 'admin' }
 
   const remove = async (doc) => {
     if (!confirmDelete(`Delete "${doc.title}"?`)) return;
-    const deleteUrl = mode === 'admin'
-      ? `/admin/documents/${personType}s/${personId}/${doc.id}`
-      : `/${personType}/documents/${doc.id}`;
+    const deleteUrl = baseUrl
+      ? `${baseUrl}/${doc.id}`
+      : mode === 'admin'
+        ? `/admin/documents/${personType}s/${personId}/${doc.id}`
+        : `/${personType}/documents/${doc.id}`;
     try {
       await api.delete(deleteUrl);
       load();
@@ -106,7 +110,7 @@ export default function DocumentManager({ personType, personId, mode = 'admin' }
         <div className="grid gap-3 sm:grid-cols-2">
           <Input label="Title (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Matric Certificate" />
           <Select label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            {categoryOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </Select>
         </div>
         <input

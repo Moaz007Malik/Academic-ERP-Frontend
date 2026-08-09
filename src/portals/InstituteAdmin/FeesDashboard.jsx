@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useSelector } from 'react-redux';
 import api from '../../services/api';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
-import { printFeeReceipt } from '../../utils/printReceipt';
+import { viewPdf } from '../../utils/pdfDownload';
 
 // Validated categorical triad (dataviz skill reference palette, slots 1-3 — pass all-pairs CVD
 // checks in both light/dark) — used ONLY for track identity, never for paid/pending/overdue status.
@@ -17,7 +16,6 @@ function money(n) {
 }
 
 export default function FeesDashboard() {
-  const instituteName = useSelector((s) => s.auth.user?.instituteName);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -119,7 +117,7 @@ export default function FeesDashboard() {
                     <td className="px-3 py-2.5">{money(Number(p.amount) - Number(p.discount || 0) + Number(p.fine || 0))}</td>
                     <td className="px-3 py-2.5">{p.paidDate ? new Date(p.paidDate).toLocaleDateString() : '—'}</td>
                     <td className="px-3 py-2.5">
-                      <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => printFeeReceipt({ fee: p, student: p.student, instituteName })}>Receipt</Button>
+                      <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => viewPdf(`${api.defaults.baseURL}/admin/fees/${p.id}/receipt.pdf`)}>Receipt</Button>
                     </td>
                   </tr>
                 ))}

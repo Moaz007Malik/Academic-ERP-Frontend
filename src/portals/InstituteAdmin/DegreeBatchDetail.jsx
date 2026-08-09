@@ -24,6 +24,8 @@ export default function DegreeBatchDetail() {
   const [editingSemester, setEditingSemester] = useState(null);
   const [admitForm, setAdmitForm] = useState({ mode: 'new', installmentEnabled: false, installmentCount: 1 });
   const [courseForm, setCourseForm] = useState({ creditHours: 3 });
+  const [courseMode, setCourseMode] = useState('library');
+  const [libraryCourses, setLibraryCourses] = useState([]);
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().slice(0, 10));
   const [attendanceCourse, setAttendanceCourse] = useState('');
   const [attendanceSemester, setAttendanceSemester] = useState('');
@@ -40,7 +42,9 @@ export default function DegreeBatchDetail() {
       api.get(`/admin/degrees/batches/${batchId}`),
       api.get(`/admin/degrees/batches/${batchId}/dashboard`),
       api.get('/admin/teachers?limit=200'),
-    ]).then(([bRes, dRes, tRes]) => {
+      api.get('/admin/course-library?limit=200&status=ACTIVE'),
+    ]).then(([bRes, dRes, tRes, cRes]) => {
+      setLibraryCourses(cRes.data.data || []);
       const b = bRes.data.data;
       setBatch(b);
       setStats(dRes.data.data?.stats);
@@ -107,7 +111,10 @@ export default function DegreeBatchDetail() {
 
   const addCourse = async (e) => {
     e.preventDefault();
-    await api.post(`/admin/degrees/semesters/${selectedSemester}/courses`, courseForm);
+    const body = courseMode === 'library'
+      ? { courseId: courseForm.libraryCourseId, teacherIds: courseForm.teacherIds }
+      : { name: courseForm.name, code: courseForm.code, creditHours: courseForm.creditHours, teacherIds: courseForm.teacherIds };
+    await api.post(`/admin/degrees/semesters/${selectedSemester}/courses`, body);
     setCourseOpen(false);
     setCourseForm({ creditHours: 3 });
     load();
@@ -420,9 +427,37 @@ export default function DegreeBatchDetail() {
 
       <Modal open={courseOpen} onClose={() => setCourseOpen(false)} title="Add Semester Course">
         <form onSubmit={addCourse} className="space-y-3">
-          <Input label="Course Name" value={courseForm.name || ''} onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })} required />
-          <Input label="Code" value={courseForm.code || ''} onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })} required />
-          <Input label="Credit Hours" type="number" value={courseForm.creditHours} onChange={(e) => setCourseForm({ ...courseForm, creditHours: e.target.value })} />
+          <Select label="Source" value={courseMode} onChange={(e) => { setCourseMode(e.target.value); setCourseForm({ creditHours: 3 }); }}>
+            <option value="library">Pick from Course Library</option>
+            <option value="oneoff">Create one-off course</option>
+          </Select>
+
+          {courseMode === 'library' ? (
+            libraryCourses.length ? (
+              <Select
+                label="Course *"
+                value={courseForm.libraryCourseId || ''}
+                onChange={(e) => setCourseForm({ ...courseForm, libraryCourseId: e.target.value })}
+                required
+              >
+                <option value="">Select a course</option>
+                {libraryCourses.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name} ({c.code}) — {c.creditHours} cr</option>
+                ))}
+              </Select>
+            ) : (
+              <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-700">
+                No courses in the library yet. Add one under Course Library, or create a one-off course below.
+              </p>
+            )
+          ) : (
+            <>
+              <Input label="Course Name" value={courseForm.name || ''} onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })} required />
+              <Input label="Code" value={courseForm.code || ''} onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })} required />
+              <Input label="Credit Hours" type="number" value={courseForm.creditHours} onChange={(e) => setCourseForm({ ...courseForm, creditHours: e.target.value })} />
+            </>
+          )}
+
           <Select label="Teacher" value={courseForm.teacherId || ''} onChange={(e) => setCourseForm({ ...courseForm, teacherIds: e.target.value ? [e.target.value] : [] })}>
             <option value="">Optional</option>
             {teachers.map((t) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}

@@ -5,6 +5,7 @@ import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
 import PaginatedTable from '../../components/common/PaginatedTable';
+import Badge from '../../components/common/Badge';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 
 const STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'LEAVE'];
@@ -79,6 +80,7 @@ export default function TeacherAttendance() {
   const [sectionId, setSectionId] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [timetableId, setTimetableId] = useState('');
   const [students, setStudents] = useState([]);
   const [records, setRecords] = useState({});
   const [msg, setMsg] = useState('');
@@ -104,6 +106,14 @@ export default function TeacherAttendance() {
   const degreeCourses = dashboard?.degreeCourses || [];
   const sections = [...new Map(assignments.map((a) => [a.sectionId, a.section])).values()];
   const subjectsForSection = assignments.filter((a) => a.sectionId === sectionId);
+  const todayAcademicSlots = (dashboard?.todaySchedule || []).filter((s) => s.track === 'ACADEMIC');
+
+  const pickTodaySlot = (slot) => {
+    setTimetableId(slot.id);
+    setSectionId(slot.sectionId);
+    setSubjectId(slot.subjectId);
+    setDate(new Date().toISOString().slice(0, 10));
+  };
 
   useEffect(() => {
     if (!sectionId) return;
@@ -145,7 +155,10 @@ export default function TeacherAttendance() {
     setMsg('');
     const { skipped } = await run(async () => {
       const payload = students.map((s) => ({ studentId: s.id, status: records[s.id] || 'PRESENT' }));
-      await api.post('/teacher/attendance/mark', { date, subjectId, sectionId, records: payload });
+      await api.post('/teacher/attendance/mark', {
+        date, subjectId, sectionId, records: payload,
+        ...(timetableId && { timetableId }),
+      });
       setMsg('Academic attendance saved');
     });
     if (skipped) setMsg('Please wait...');
@@ -182,19 +195,37 @@ export default function TeacherAttendance() {
 
       <SectionCard title="Academic">
         <div className="mb-4 grid gap-4 sm:grid-cols-3">
-          <Select label="Section" value={sectionId} onChange={(e) => { setSectionId(e.target.value); setSubjectId(''); }}>
+          <Select label="Section" value={sectionId} onChange={(e) => { setSectionId(e.target.value); setSubjectId(''); setTimetableId(''); }}>
             <option value="">Select</option>
             {sections.map((s) => <option key={s.id} value={s.id}>{s.batch?.name} — {s.name}</option>)}
           </Select>
-          <Select label="Subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+          <Select label="Subject" value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setTimetableId(''); }}>
             <option value="">Select</option>
             {subjectsForSection.map((a) => <option key={a.subjectId} value={a.subjectId}>{a.subject?.name}</option>)}
           </Select>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Date</label>
-            <input type="date" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" value={date} onChange={(e) => { setDate(e.target.value); setTimetableId(''); }} />
           </div>
         </div>
+        {todayAcademicSlots.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-gray-500">Today's classes:</span>
+            {todayAcademicSlots.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => pickTodaySlot(s)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  timetableId === s.id ? 'border-orange-400 bg-orange-100 text-orange-800' : 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
+                }`}
+              >
+                {s.startTime} {s.subject?.name}
+                {s.isSubstitute && <Badge variant="warning">Substitute</Badge>}
+              </button>
+            ))}
+          </div>
+        )}
         {sectionId && subjectId ? (
           students.length > 0 ? (
             <RosterEditor students={students} records={records} setRecords={setRecords} onSave={save} saving={submitting} />

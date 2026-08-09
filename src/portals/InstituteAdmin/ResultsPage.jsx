@@ -5,7 +5,9 @@ import Button from '../../components/common/Button';
 import { useAsyncSubmit } from '../../hooks/useAsyncSubmit';
 import Select from '../../components/common/Select';
 import Badge from '../../components/common/Badge';
+import GradePolicyPanel from '../../components/common/GradePolicyPanel';
 import { SectionCard, StatGrid, StatCard, EmptyState } from '../../components/layout/DetailPageLayout';
+import { getGradeFromMarks, DEFAULT_GRADE_SCALE } from '../../utils/grading';
 
 function gradeVariant(grade, isPassed) {
   if (isPassed === false) return 'danger';
@@ -25,6 +27,7 @@ export default function ResultsPage() {
   const [saved, setSaved] = useState('');
   const { submitting, run } = useAsyncSubmit();
   const [existing, setExisting] = useState([]);
+  const [gradeScale, setGradeScale] = useState(DEFAULT_GRADE_SCALE);
 
   const allSubjects = structure.classes?.flatMap((c) =>
     (c.subjects || []).map((s) => ({ ...s, className: c.name, deptName: c.department?.name }))
@@ -40,7 +43,10 @@ export default function ResultsPage() {
 
   useEffect(() => {
     if (!examId) return;
-    api.get(`/admin/results/exam/${examId}`).then((res) => setExisting(res.data.data?.results || []));
+    api.get(`/admin/results/exam/${examId}`).then((res) => {
+      setExisting(res.data.data?.results || []);
+      setGradeScale(res.data.data?.gradeScale || DEFAULT_GRADE_SCALE);
+    });
   }, [examId]);
 
   useEffect(() => {
@@ -67,7 +73,23 @@ export default function ResultsPage() {
     setMarks((m) => ({ ...m, [studentId]: { ...m[studentId], [field]: value } }));
   };
 
+  const selectedExam = exams.find((e) => e.id === examId);
+
   const saveAll = async () => {
+    if (selectedExam) {
+      const fieldMax = { theoryMarks: 'theoryMax', practicalMarks: 'practicalMax', internalMarks: 'internalMax' };
+      const overMax = students.some((s) =>
+        Object.entries(fieldMax).some(([field, maxKey]) => {
+          const value = marks[s.id]?.[field];
+          return value !== undefined && value !== '' && Number(value) > Number(selectedExam[maxKey]);
+        })
+      );
+      if (overMax) {
+        setSaved('');
+        window.alert('Some marks exceed their maximum — fix the highlighted fields before saving.');
+        return;
+      }
+    }
     const { skipped } = await run(async () => {
       const entries = students.map((s) => ({
         studentId: s.id,
@@ -82,8 +104,6 @@ export default function ResultsPage() {
     if (skipped) setSaved('Please wait, saving...');
   };
 
-  const selectedExam = exams.find((e) => e.id === examId);
-
   const subjectResults = useMemo(
     () => existing.filter((r) => r.subjectId === subjectId),
     [existing, subjectId],
@@ -97,8 +117,6 @@ export default function ResultsPage() {
     const pct = max ? Math.round((avg / max) * 1000) / 10 : 0;
     return { entered: subjectResults.length, passed, failed: subjectResults.length - passed, avgPct: pct };
   }, [subjectResults, selectedExam]);
-
-  const markInputClass = "w-16 rounded-md border border-gray-300 px-2 py-1.5 text-sm transition focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500";
 
   return (
     <>
@@ -121,14 +139,17 @@ export default function ResultsPage() {
           </Select>
         </div>
         {selectedExam && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-primary-50/60 px-4 py-3 text-sm text-primary-900">
-            <Badge variant="info">Theory {selectedExam.theoryMax}</Badge>
-            <Badge variant="info">Practical {selectedExam.practicalMax}</Badge>
-            <Badge variant="info">Internal {selectedExam.internalMax}</Badge>
-            <span className="font-semibold">
-              = {Number(selectedExam.theoryMax) + Number(selectedExam.practicalMax) + Number(selectedExam.internalMax)} total
-            </span>
-            <span className="ml-auto text-primary-700">Pass {selectedExam.passPercentage}%{selectedExam.section && ` · ${selectedExam.section.batch?.name} — ${selectedExam.section.name}`}</span>
+          <div className="mt-4">
+            <GradePolicyPanel
+              theoryMax={Number(selectedExam.theoryMax)}
+              practicalMax={Number(selectedExam.practicalMax)}
+              internalMax={Number(selectedExam.internalMax)}
+              passPercentage={Number(selectedExam.passPercentage)}
+              gradeScale={gradeScale}
+            />
+            {selectedExam.section && (
+              <p className="mt-2 text-xs text-gray-500">{selectedExam.section.batch?.name} — {selectedExam.section.name}</p>
+            )}
           </div>
         )}
       </SectionCard>
@@ -152,37 +173,52 @@ export default function ResultsPage() {
                 <tr>
                   <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Roll</th>
                   <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Student</th>
-                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Theory</th>
-                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Practical</th>
-                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Internal</th>
-                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Total</th>
+                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Theory{selectedExam ? ` (/${selectedExam.theoryMax})` : ''}</th>
+                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Practical{selectedExam ? ` (/${selectedExam.practicalMax})` : ''}</th>
+                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Internal{selectedExam ? ` (/${selectedExam.internalMax})` : ''}</th>
+                  <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Total / %</th>
                   <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Grade</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {students.map((s) => {
-                  const prev = existing.find((r) => r.studentId === s.id && r.subjectId === subjectId);
                   const t = Number(marks[s.id]?.theoryMarks) || 0;
                   const p = Number(marks[s.id]?.practicalMarks) || 0;
                   const i = Number(marks[s.id]?.internalMarks) || 0;
                   const liveTotal = t + p + i;
+                  const totalMax = selectedExam
+                    ? Number(selectedExam.theoryMax) + Number(selectedExam.practicalMax) + Number(selectedExam.internalMax)
+                    : 0;
+                  const hasAny = ['theoryMarks', 'practicalMarks', 'internalMarks'].some((f) => marks[s.id]?.[f] !== '' && marks[s.id]?.[f] !== undefined);
+                  const live = hasAny && selectedExam
+                    ? getGradeFromMarks(liveTotal, totalMax, Number(selectedExam.passPercentage), gradeScale)
+                    : null;
+                  const fieldInvalid = (field, max) => {
+                    const value = marks[s.id]?.[field];
+                    return value !== '' && value !== undefined && max != null && Number(value) > Number(max);
+                  };
+                  const inputClass = (invalid) => `w-16 rounded-md border px-2 py-1.5 text-sm transition focus:outline-none focus:ring-1 ${
+                    invalid ? 'border-red-400 focus:border-red-400 focus:ring-red-200' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-500'
+                  }`;
                   return (
                     <tr key={s.id} className="transition hover:bg-gray-50/70">
                       <td className="px-3 py-2.5 font-mono text-xs text-gray-600">{s.rollNumber}</td>
                       <td className="px-3 py-2.5 font-medium">{s.firstName} {s.lastName}</td>
                       <td className="px-3 py-2.5">
-                        <input type="number" className={markInputClass} value={marks[s.id]?.theoryMarks ?? ''} onChange={(e) => setMark(s.id, 'theoryMarks', e.target.value)} />
+                        <input type="number" min={0} max={selectedExam?.theoryMax} className={inputClass(fieldInvalid('theoryMarks', selectedExam?.theoryMax))} value={marks[s.id]?.theoryMarks ?? ''} onChange={(e) => setMark(s.id, 'theoryMarks', e.target.value)} />
                       </td>
                       <td className="px-3 py-2.5">
-                        <input type="number" className={markInputClass} value={marks[s.id]?.practicalMarks ?? ''} onChange={(e) => setMark(s.id, 'practicalMarks', e.target.value)} />
+                        <input type="number" min={0} max={selectedExam?.practicalMax} className={inputClass(fieldInvalid('practicalMarks', selectedExam?.practicalMax))} value={marks[s.id]?.practicalMarks ?? ''} onChange={(e) => setMark(s.id, 'practicalMarks', e.target.value)} />
                       </td>
                       <td className="px-3 py-2.5">
-                        <input type="number" className={markInputClass} value={marks[s.id]?.internalMarks ?? ''} onChange={(e) => setMark(s.id, 'internalMarks', e.target.value)} />
+                        <input type="number" min={0} max={selectedExam?.internalMax} className={inputClass(fieldInvalid('internalMarks', selectedExam?.internalMax))} value={marks[s.id]?.internalMarks ?? ''} onChange={(e) => setMark(s.id, 'internalMarks', e.target.value)} />
                       </td>
-                      <td className="px-3 py-2.5 font-semibold text-gray-800">{prev ? `${prev.totalMarks}/${prev.maxMarks}` : liveTotal || '—'}</td>
+                      <td className="px-3 py-2.5 font-semibold text-gray-800">
+                        {hasAny ? <>{liveTotal}/{totalMax} <span className="text-xs font-normal text-gray-400">({live?.percentage ?? 0}%)</span></> : '—'}
+                      </td>
                       <td className="px-3 py-2.5">
-                        {prev?.grade
-                          ? <Badge variant={gradeVariant(prev.grade, prev.isPassed)}>{prev.grade}</Badge>
+                        {live
+                          ? <Badge variant={gradeVariant(live.grade, live.isPassed)}>{live.grade}</Badge>
                           : <span className="text-xs text-gray-300">—</span>}
                       </td>
                     </tr>
